@@ -31,6 +31,7 @@ body{margin:0;padding:16px;background:#fff;color:#1d2330;font:15px/1.5 -apple-sy
 <script src="checkin.js"></script>
 <script src="ice-timer.js"></script>
 <script src="body-map.js"></script>
+<script src="display.js"></script>
 <script src="group-chat.js"></script>
 <script src="friends.js"></script>
 <script src="knowledge.js"></script>
@@ -658,6 +659,12 @@ test('body map: the front shows the kneecap first for the knee, the back has the
   equal(bodyRegionsOn('front').indexOf('heel'), -1);
   equal(bodyRegionsOn('front').indexOf('knee') >= 0, true);
 });
+test('display: "like my device" follows the system, light and dark are fixed', function () {
+  equal(resolvedTheme('system', true), 'dark');
+  equal(resolvedTheme('system', false), 'light');
+  equal(resolvedTheme('light', true), 'light');
+  equal(resolvedTheme('dark', false), 'dark');
+});
 test('return to sport: any "no" means not yet, with what to work on', function () {
   var answers = {walk: 'yes', swelling: 'yes', motion: 'yes', balance: 'no', hop: 'yes', cutting: 'yes'};
   var result = returnToSportResult('ankle', answers, '', '');
@@ -1167,6 +1174,18 @@ function testSpanishSwitch() {
         doc.querySelector('#bodyFigure [data-region="knee"]').dispatchEvent(new doc.defaultView.MouseEvent('click', {bubbles: true}));
         equal(doc.querySelectorAll('#bodyInjuries button').length, page.BODY_REGIONS.knee.injuries.length);
         equal(page.dv.answers.part, 'knee');
+        // Choosing dark sets the page's colours at once; put the choice back after.
+        var savedTheme = localStorage.getItem('injury-helper-theme');
+        doc.getElementById('displayBtn').click();
+        var darkButton = doc.querySelectorAll('#displayThemeChoices button')[2];
+        darkButton.click();
+        equal(doc.documentElement.dataset.theme, 'dark');
+        equal(doc.querySelectorAll('#displayThemeChoices [aria-pressed="true"]')[0].textContent, darkButton.textContent);
+        if (savedTheme === null) localStorage.removeItem('injury-helper-theme');
+        else localStorage.setItem('injury-helper-theme', savedTheme);
+        page.applyDisplay();
+        page.renderDisplay();
+        doc.getElementById('displayBtn').click();
         if (savedVisit === null) localStorage.removeItem('injury-helper-doctor-visit');
         else localStorage.setItem('injury-helper-doctor-visit', savedVisit);
         go('');

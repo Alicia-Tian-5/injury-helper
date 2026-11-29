@@ -10,6 +10,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Injury Helper">
 <meta name="mobile-web-app-capable" content="yes">
+<script src="display.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&family=Noto+Serif+SC:wght@600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
@@ -22,12 +23,14 @@
   --sans:"IBM Plex Sans","Noto Sans SC","PingFang SC","Microsoft YaHei",Arial,sans-serif;
   --serif:"Source Serif 4","Noto Serif SC","Songti SC",SimSun,Georgia,serif;
 }
-@media (prefers-color-scheme:dark){:root{
+/* Dark colours: display.js sets data-theme from the visitor's choice or the system. */
+:root[data-theme="dark"]{
+  color-scheme:dark;
   --bg:#0f1620;--card:#17212c;--text:#e6ebf1;--muted:#9eabb9;--line:#2b3846;
   --acc:#7fb0e0;--acc-dark:#a6c8ea;--on-acc:#0f1620;--acc-soft:#1c2b3c;--tint:#141e29;--shadow:none;
   --red:#ff6b6b;--red-soft:#3a1d1f;--orange:#ff9b5c;--orange-soft:#3a2617;
   --yellow:#f2c14e;--yellow-soft:#352d17;--green:#6fcf73;--green-soft:#1c3220;
-}}
+}
 *{box-sizing:border-box}
 /* Elements with display rules below must still disappear when hidden. */
 [hidden]{display:none !important}
@@ -295,6 +298,20 @@ h1 a{color:var(--acc)}
 [dir=rtl] .page-menu a::after{content:"‹"}
 .page-back{display:inline-block;margin:0 0 12px;padding:8px 0;font-weight:600;color:var(--acc);text-decoration:none}
 .section-off{display:none !important}
+[data-text-size="large"] body{zoom:1.15}
+[data-text-size="larger"] body{zoom:1.3}
+/* With bigger text a phone has no room for the title beside the buttons,
+   so the title gets its own line. */
+@media (max-width:899px){
+  [data-text-size="large"] .site-header h1,[data-text-size="larger"] .site-header h1{flex-basis:100%}
+  [data-text-size="large"] .display-btn,[data-text-size="larger"] .display-btn{margin-inline-start:auto}
+}
+.display-btn{font-weight:700;font-size:16px;color:var(--acc)}
+.display-panel{order:4;width:100%;padding:6px 0 8px}
+.display-panel h3{font-size:15px;margin:6px 0}
+.display-choices{display:flex;flex-wrap:wrap;gap:8px}
+.display-choices .secondary{padding:8px 14px}
+.display-choices [aria-pressed="true"]{background:var(--acc);color:var(--on-acc)}
 .body-sides{display:flex;gap:8px;margin:8px 0 4px}
 .body-sides button{flex:1;max-width:160px}
 .body-sides button[aria-pressed="true"]{background:var(--acc);color:var(--on-acc)}
@@ -306,7 +323,7 @@ h1 a{color:var(--acc)}
 .body-part{cursor:pointer;outline:none}
 .body-part .shape{fill:var(--acc-soft);stroke:var(--acc);stroke-width:1.5}
 .body-part .hit{fill:transparent;stroke:transparent;stroke-width:14}
-.body-part:hover .shape{fill:#b9cde3}
+.body-part:hover .shape{stroke-width:3}
 .body-part[aria-pressed="true"] .shape{fill:var(--acc)}
 .body-part:focus-visible .shape{stroke:var(--orange);stroke-width:3}
 .body-choice h3{margin-top:4px}
@@ -337,7 +354,7 @@ h1 a{color:var(--acc)}
 .checkin-badges .icon{display:block;font-size:28px;line-height:1.2}
 .checkin-badges strong{display:block;font-size:15px}
 .checkin-badges small{display:block;color:var(--muted);font-size:13px}
-.checkin-celebrate{background:#fff5e0;border:1.5px solid #e8a33d;border-radius:6px;padding:12px 14px;margin:10px 0;color:#3d2a00}
+.checkin-celebrate{background:var(--yellow-soft);border:1.5px solid #e8a33d;border-radius:6px;padding:12px 14px;margin:10px 0;color:var(--text)}
 .checkin-celebrate p{margin:0 0 10px;font-weight:600}
 .checkin-celebrate .primary{width:auto}
 .flash-outline{animation:flash-outline 1.6s ease-out}
@@ -494,7 +511,8 @@ h1 a{text-decoration:none}
 .blocked-row .link-btn{margin:0}
 .chat-crisis{background:var(--red-soft);border:1.5px solid var(--red);border-radius:6px;padding:12px;color:var(--text);margin-top:10px}
 .chat-crisis a{color:var(--red);font-weight:700}
-@media (prefers-color-scheme:dark){.cover{--veil:15,22,32}.site-footer{background:#0a121b}}
+[data-theme="dark"] .cover{--veil:15,22,32;background:#17263a}
+[data-theme="dark"] .site-footer{background:#0a121b}
 /* Phones: a narrow screen crops the photos to a thin strip, so the cover is
    a plain light blue with the usual dark words instead, and the photos are
    not loaded. */
@@ -503,8 +521,8 @@ h1 a{text-decoration:none}
   #coverSlides,.cover-veil,.cover-dots{display:none}
   .cover-text{text-shadow:none}
 }
-@media (max-width:899px) and (prefers-color-scheme:dark){
-  .cover{background:linear-gradient(160deg,#17263a 0%,#1d3550 100%)}
+@media (max-width:899px){
+  [data-theme="dark"] .cover{background:linear-gradient(160deg,#17263a 0%,#1d3550 100%)}
 }
 /* Computers: a wide, full-window layout. Phones keep the single column. */
 @media (min-width:900px){
@@ -553,10 +571,17 @@ h1 a{text-decoration:none}
       <a href="#log" data-view="log"><span id="navLog"></span></a>
       <a href="#learn" data-view="learn"><span id="navLearn"></span></a>
     </nav>
+    <div class="display-panel" id="displayPanel" hidden>
+      <h3 id="displayThemeLabel"></h3>
+      <div class="display-choices" id="displayThemeChoices" role="group" aria-labelledby="displayThemeLabel"></div>
+      <h3 id="displaySizeLabel"></h3>
+      <div class="display-choices" id="displaySizeChoices" role="group" aria-labelledby="displaySizeLabel"></div>
+    </div>
     <div class="search-panel" id="searchPanel" hidden>
       <div class="search-box"><label class="visually-hidden" for="searchInput" id="searchLabel"></label><input id="searchInput" type="search" maxlength="60" autocomplete="off" enterkeyhint="search"></div>
       <div class="search-results" id="searchResults"></div>
     </div>
+    <button type="button" class="search-btn display-btn" id="displayBtn" aria-expanded="false" aria-controls="displayPanel">Aa</button>
     <button type="button" class="search-btn" id="searchBtn" aria-expanded="false" aria-controls="searchPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
     <div class="lang-menu" id="langMenu">
       <button id="langBtn" aria-haspopup="true" aria-expanded="false" aria-controls="langList"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg>Language</button>
@@ -1789,7 +1814,16 @@ var T = {
     bodyFront: 'Front',
     bodyBack: 'Back',
     bodyMapCommon: '{0}: common injuries',
-    bodyMapAll: 'None of these? Choose from the full list'
+    bodyMapAll: 'None of these? Choose from the full list',
+    displayOpen: 'Display: colours and text size',
+    displayTheme: 'Colours',
+    displaySystem: 'Like my device',
+    displayLight: 'Light',
+    displayDark: 'Dark',
+    displaySize: 'Text size',
+    displayStandard: 'Standard',
+    displayLarge: 'Large',
+    displayLarger: 'Extra large'
   },
   // Spanish: written by Claude, not yet checked by a Spanish speaker.
   es: {
@@ -2377,7 +2411,16 @@ var T = {
     bodyFront: 'Delante',
     bodyBack: 'Detrás',
     bodyMapCommon: '{0}: lesiones comunes',
-    bodyMapAll: '¿Ninguna? Elige de la lista completa'
+    bodyMapAll: '¿Ninguna? Elige de la lista completa',
+    displayOpen: 'Pantalla: colores y tamaño del texto',
+    displayTheme: 'Colores',
+    displaySystem: 'Como mi dispositivo',
+    displayLight: 'Claro',
+    displayDark: 'Oscuro',
+    displaySize: 'Tamaño del texto',
+    displayStandard: 'Normal',
+    displayLarge: 'Grande',
+    displayLarger: 'Muy grande'
   },
   // French: written by Claude, not yet checked by a French speaker.
   fr: {
@@ -2965,7 +3008,16 @@ var T = {
     bodyFront: 'Devant',
     bodyBack: 'Derrière',
     bodyMapCommon: '{0} : blessures fréquentes',
-    bodyMapAll: 'Aucune ne correspond ? Choisis dans la liste complète'
+    bodyMapAll: 'Aucune ne correspond ? Choisis dans la liste complète',
+    displayOpen: 'Affichage : couleurs et taille du texte',
+    displayTheme: 'Couleurs',
+    displaySystem: 'Comme mon appareil',
+    displayLight: 'Clair',
+    displayDark: 'Sombre',
+    displaySize: 'Taille du texte',
+    displayStandard: 'Normale',
+    displayLarge: 'Grande',
+    displayLarger: 'Très grande'
   },
   // Russian: written by Claude, not yet checked by a Russian speaker.
   ru: {
@@ -3553,7 +3605,16 @@ var T = {
     bodyFront: 'Спереди',
     bodyBack: 'Сзади',
     bodyMapCommon: '{0}: частые травмы',
-    bodyMapAll: 'Ничего не подходит? Выбери из полного списка'
+    bodyMapAll: 'Ничего не подходит? Выбери из полного списка',
+    displayOpen: 'Экран: цвета и размер текста',
+    displayTheme: 'Цвета',
+    displaySystem: 'Как на устройстве',
+    displayLight: 'Светлая',
+    displayDark: 'Тёмная',
+    displaySize: 'Размер текста',
+    displayStandard: 'Обычный',
+    displayLarge: 'Крупный',
+    displayLarger: 'Очень крупный'
   },
   // Arabic: written by Claude, not yet checked by an Arabic speaker. The page
   // reads right to left in Arabic (see isRightToLeft).
@@ -4142,7 +4203,16 @@ var T = {
     bodyFront: 'من الأمام',
     bodyBack: 'من الخلف',
     bodyMapCommon: '{0}: إصابات شائعة',
-    bodyMapAll: 'لا شيء منها؟ اختر من القائمة الكاملة'
+    bodyMapAll: 'لا شيء منها؟ اختر من القائمة الكاملة',
+    displayOpen: 'العرض: الألوان وحجم النص',
+    displayTheme: 'الألوان',
+    displaySystem: 'مثل جهازي',
+    displayLight: 'فاتح',
+    displayDark: 'داكن',
+    displaySize: 'حجم النص',
+    displayStandard: 'عادي',
+    displayLarge: 'كبير',
+    displayLarger: 'كبير جدًا'
   },
   zh: {
     title: '运动损伤急救助手',
@@ -4728,7 +4798,16 @@ var T = {
     bodyFront: '正面',
     bodyBack: '背面',
     bodyMapCommon: '{0}：常见的伤',
-    bodyMapAll: '都不像？从全部列表里选'
+    bodyMapAll: '都不像？从全部列表里选',
+    displayOpen: '显示：颜色和字号',
+    displayTheme: '外观',
+    displaySystem: '跟随系统',
+    displayLight: '浅色',
+    displayDark: '深色',
+    displaySize: '字号',
+    displayStandard: '标准',
+    displayLarge: '大',
+    displayLarger: '特大'
   }
 };
 
@@ -6090,6 +6169,7 @@ function renderAll() {
   renderCheckin();
   renderIce();
   renderBodyMap();
+  renderDisplay();
   renderPageMenus();
   updateHeaderHeight();
   renderGroupChat();
@@ -6993,6 +7073,7 @@ function renderSearchResults(input, box, showHelp) {
 }
 
 function setSearchPanelOpen(open) {
+  if (open) setDisplayPanelOpen(false);
   $('searchPanel').hidden = !open;
   $('searchBtn').setAttribute('aria-expanded', open);
   renderSearchResults($('searchInput'), $('searchResults'), open);
@@ -7485,6 +7566,58 @@ $('bodyFigure').addEventListener('keydown', function (e) {
 
 $('bodyMapAll').addEventListener('click', function () {
   $('pickCard').scrollIntoView({behavior: 'smooth', block: 'start'});
+});
+
+// ---- Display settings (display.js) ----
+var DISPLAY_CHOICES = [
+  {key: THEME_KEY, values: THEMES, group: 'displayThemeChoices', text: {system: 'displaySystem', light: 'displayLight', dark: 'displayDark'}},
+  {key: TEXT_SIZE_KEY, values: TEXT_SIZES, group: 'displaySizeChoices', text: {standard: 'displayStandard', large: 'displayLarge', larger: 'displayLarger'}}
+];
+
+function renderDisplay() {
+  $('displayBtn').setAttribute('aria-label', t('displayOpen'));
+  $('displayBtn').title = t('displayOpen');
+  $('displayThemeLabel').textContent = t('displayTheme');
+  $('displaySizeLabel').textContent = t('displaySize');
+  DISPLAY_CHOICES.forEach(function (choice) {
+    var current = readDisplaySetting(choice.key, choice.values);
+    var group = $(choice.group);
+    group.innerHTML = '';
+    choice.values.forEach(function (value) {
+      var button = group.appendChild(document.createElement('button'));
+      button.type = 'button';
+      button.className = 'secondary';
+      button.textContent = t(choice.text[value]);
+      button.setAttribute('aria-pressed', value === current);
+      button.addEventListener('click', function () {
+        saveDisplaySetting(choice.key, value);
+        applyDisplay();
+        renderDisplay();
+        // Sizes changed, so the header and charts are measured again.
+        updateHeaderHeight();
+        renderPainTrend();
+        group.querySelector('[aria-pressed="true"]').focus();
+      });
+    });
+  });
+}
+
+function setDisplayPanelOpen(open) {
+  $('displayPanel').hidden = !open;
+  $('displayBtn').setAttribute('aria-expanded', open);
+  if (open) {
+    setSearchPanelOpen(false);
+    $('displayThemeChoices').querySelector('[aria-pressed="true"]').focus();
+  }
+}
+
+$('displayBtn').addEventListener('click', function () { setDisplayPanelOpen($('displayPanel').hidden); });
+
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape' && !$('displayPanel').hidden) {
+    setDisplayPanelOpen(false);
+    $('displayBtn').focus();
+  }
 });
 
 // ---- Return to sport check ----
