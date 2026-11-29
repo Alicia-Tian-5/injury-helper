@@ -544,7 +544,7 @@ h1 a{text-decoration:none}
   .facts{grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:36px}
   .facts strong{font-size:40px}
   .section-title{font-size:28px}
-  .features{grid-template-columns:repeat(4,1fr);gap:16px}
+  .features{grid-template-columns:repeat(3,1fr);gap:16px}
   .feature{padding:22px}
   .feature svg{width:36px;height:36px}
   .row-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
@@ -666,6 +666,8 @@ h1 a{text-decoration:none}
     <a class="feature" href="#comfort"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><strong id="featComfort"></strong><span class="muted" id="featComfortText"></span></a>
     <a class="feature" href="#cases"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><strong id="featCases"></strong><span class="muted" id="featCasesText"></span></a>
     <a class="feature" href="#hospitals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M12 8v8M8 12h8"/></svg><strong id="featHospitals"></strong><span class="muted" id="featHospitalsText"></span></a>
+    <a class="feature" href="#log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="1.5"/><path d="M8 3v4M16 3v4M4 10h16M8 14l2 2 4-4"/></svg><strong id="featLog"></strong><span class="muted" id="featLogText"></span></a>
+    <a class="feature" href="#learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M12 6v13.5"/></svg><strong id="featLearn"></strong><span class="muted" id="featLearnText"></span></a>
   </div>
 </div>
 
@@ -1823,7 +1825,13 @@ var T = {
     displaySize: 'Text size',
     displayStandard: 'Standard',
     displayLarge: 'Large',
-    displayLarger: 'Extra large'
+    displayLarger: 'Extra large',
+    featLog: 'Recovery log',
+    featLogText: 'Your rehab plan, daily records, check-ins and a report for your doctor.',
+    featLearn: 'Sports health',
+    featLearnText: 'An ice timer, warm-ups, a training log and tips to stay injury-free.',
+    searchMoodTitle: 'Mood log',
+    searchMoodText: 'Pick a face when you write a record; see it next to your pain.'
   },
   // Spanish: written by Claude, not yet checked by a Spanish speaker.
   es: {
@@ -2420,7 +2428,13 @@ var T = {
     displaySize: 'Tamaño del texto',
     displayStandard: 'Normal',
     displayLarge: 'Grande',
-    displayLarger: 'Muy grande'
+    displayLarger: 'Muy grande',
+    featLog: 'Registro de recuperación',
+    featLogText: 'Tu plan de rehabilitación, registros diarios, puntos y un informe para tu médico.',
+    featLearn: 'Salud deportiva',
+    featLearnText: 'Temporizador de hielo, calentamientos, registro de entrenamiento y consejos para no lesionarte.',
+    searchMoodTitle: 'Registro de ánimo',
+    searchMoodText: 'Elige una cara al escribir un registro y míralo junto a tu dolor.'
   },
   // French: written by Claude, not yet checked by a French speaker.
   fr: {
@@ -3017,7 +3031,13 @@ var T = {
     displaySize: 'Taille du texte',
     displayStandard: 'Normale',
     displayLarge: 'Grande',
-    displayLarger: 'Très grande'
+    displayLarger: 'Très grande',
+    featLog: 'Carnet de récupération',
+    featLogText: 'Ton plan de rééducation, tes notes du jour, tes présences et un rapport pour ton médecin.',
+    featLearn: 'Santé sportive',
+    featLearnText: 'Minuteur de glace, échauffements, carnet d’entraînement et conseils pour éviter les blessures.',
+    searchMoodTitle: 'Suivi du moral',
+    searchMoodText: 'Choisis un visage en écrivant ta note, et vois-le à côté de ta douleur.'
   },
   // Russian: written by Claude, not yet checked by a Russian speaker.
   ru: {
@@ -3614,7 +3634,13 @@ var T = {
     displaySize: 'Размер текста',
     displayStandard: 'Обычный',
     displayLarge: 'Крупный',
-    displayLarger: 'Очень крупный'
+    displayLarger: 'Очень крупный',
+    featLog: 'Дневник восстановления',
+    featLogText: 'План реабилитации, записи по дням, отметки и отчёт для врача.',
+    featLearn: 'Спорт и здоровье',
+    featLearnText: 'Таймер для льда, разминки, дневник тренировок и советы, как не травмироваться.',
+    searchMoodTitle: 'Настроение',
+    searchMoodText: 'Выбери лицо, когда пишешь запись, и смотри его рядом с болью.'
   },
   // Arabic: written by Claude, not yet checked by an Arabic speaker. The page
   // reads right to left in Arabic (see isRightToLeft).
@@ -4212,7 +4238,13 @@ var T = {
     displaySize: 'حجم النص',
     displayStandard: 'عادي',
     displayLarge: 'كبير',
-    displayLarger: 'كبير جدًا'
+    displayLarger: 'كبير جدًا',
+    featLog: 'سجل التعافي',
+    featLogText: 'خطة التأهيل والسجلات اليومية والالتزام وتقرير لطبيبك.',
+    featLearn: 'الرياضة والصحة',
+    featLearnText: 'مؤقت الثلج والإحماء وسجل التدريب ونصائح لتجنب الإصابة.',
+    searchMoodTitle: 'سجل المزاج',
+    searchMoodText: 'اختر وجهًا عند كتابة السجل، وشاهده بجانب الألم.'
   },
   zh: {
     title: '运动损伤急救助手',
@@ -4807,7 +4839,13 @@ var T = {
     displaySize: '字号',
     displayStandard: '标准',
     displayLarge: '大',
-    displayLarger: '特大'
+    displayLarger: '特大',
+    featLog: '康复记录',
+    featLogText: '康复训练计划、每天的记录、打卡积分，还有给医生的报告。',
+    featLearn: '运动健康知识',
+    featLearnText: '冰敷计时器、跟着热身、训练记录，还有怎么少受伤。',
+    searchMoodTitle: '心情记录',
+    searchMoodText: '写记录时选一个表情，和疼痛画在同一张图上。'
   }
 };
 
@@ -4853,7 +4891,7 @@ function renderStatic() {
   ['title', 'welcomeTitle', 'welcomeText', 'alertTitle', 'numbers', 'pickTitle', 'subTitle', 'questionsTitle', 'firstAidTitle', 'whereTitle', 'rehabTitle', 'comfortTitle', 'counselingTitle', 'disclaimer',
    'navHome', 'navAssess', 'navComfort', 'navCases', 'navHospitals', 'navLog', 'navLearn', 'learnTitle', 'learnIntro', 'cityTitle', 'cityIntro', 'cityLabel', 'citySearch', 'hospitalsTitle', 'hospitalsIntro', 'hospitalsEmergency',
    'slogan', 'coverIntro', 'coverSos', 'featAssess', 'featAssessText', 'featComfort', 'featComfortText',
-   'featCases', 'featCasesText', 'featHospitals', 'featHospitalsText', 'chatTitle', 'chatIntro', 'chatInputLabel', 'chatSend', 'chatCrisis',
+   'featCases', 'featCasesText', 'featHospitals', 'featHospitalsText', 'featLog', 'featLogText', 'featLearn', 'featLearnText', 'chatTitle', 'chatIntro', 'chatInputLabel', 'chatSend', 'chatCrisis',
    'fact1', 'fact2', 'fact3', 'fact4', 'featuresTitle', 'footerName', 'footerSos', 'photoCredit']
     .forEach(function (id) { $(id).textContent = t(id); });
   $('assessBtn').textContent = t('assess');
@@ -5195,7 +5233,9 @@ function setPhotoStatus(status, arg) {
 
 // Only injuries with something visible to check get the photo section.
 function renderPhoto() {
-  $('photoBox').hidden = !currentInjury || photoChecks(currentInjury).length === 0;
+  // Only Chrome on a computer has the AI that reads photos; elsewhere the box
+  // would only lead to "this browser cannot", so it is not shown at all.
+  $('photoBox').hidden = !currentInjury || photoChecks(currentInjury).length === 0 || !window.LanguageModel;
   $('photoTitle').textContent = t('photoTitle');
   $('photoHint').textContent = t('photoHint');
   $('photoBtn').textContent = t(photo.url ? 'photoChange' : 'photoBtn');
@@ -7093,6 +7133,10 @@ function flashSection(element) {
 function openSearchResult(entry) {
   setSearchPanelOpen(false);
   $('searchInput').value = '';
+  if (entry.view === 'display') {
+    setDisplayPanelOpen(true);
+    return;
+  }
   // Pages with a contents list open the section that holds the result.
   var address = {
     feature: sectionAddressOf(entry.view, entry.anchor && $(entry.anchor)),

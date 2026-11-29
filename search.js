@@ -8,13 +8,16 @@
 var SEARCH_MAX_RESULTS = 8;
 var SEARCH_LANGUAGES = ['en', 'es', 'fr', 'ru', 'ar', 'zh'];
 
-// Each feature: the view it is on, the element to scroll to (none for the
-// top of the view), its title and description keys in T, and everyday words.
+// Each feature: the view it is on ('display' for the display settings in
+// the header), the element to scroll to (none for the top of the view), its
+// title and description keys in T, and everyday words.
 var SEARCH_FEATURES = [
   {id: 'assess', view: 'assess', anchor: '', titleKey: 'navAssess', textKey: 'welcomeText',
     words: ['受伤', '急救', '自测', '怎么办', '疼', '痛', 'hurt', 'injury', 'injured', 'first aid', 'pain']},
   {id: 'bodyMap', view: 'assess', anchor: 'bodyMapCard', titleKey: 'bodyMapTitle', textKey: 'bodyMapIntro',
     words: ['哪里疼', '部位', '身体', '人体图', 'body', 'body map', 'where it hurts']},
+  {id: 'mood', view: 'log', anchor: 'logMoodLabel', titleKey: 'searchMoodTitle', textKey: 'searchMoodText',
+    words: ['心情', '情绪', '表情', '难过', 'mood', 'feeling', 'feelings', 'ánimo', 'moral', 'настроение', 'مزاج']},
   {id: 'chat', view: 'comfort', anchor: 'chatTitle', titleKey: 'chatTitle', textKey: 'chatIntro',
     words: ['难过', '心情', '焦虑', '害怕', '聊天', '聊聊', '人工智能', 'ai', 'sad', 'anxious', 'worried', 'talk', 'feeling down', 'triste', 'moral', 'грустно', 'حزين']},
   {id: 'group', view: 'comfort', anchor: 'groupCard', titleKey: 'groupTitle', textKey: 'groupIntro',
@@ -31,6 +34,8 @@ var SEARCH_FEATURES = [
     words: ['附近', '地图', '急诊', '诊所', '药店', 'urgent care', 'emergency room', 'er', 'map', 'nearby', 'pharmacy']},
   {id: 'doctorVisit', view: 'hospitals', anchor: 'dvCard', titleKey: 'dvTitle', textKey: 'dvIntro',
     words: ['看医生', '医生', '描述', '怎么说', '说不清', '就医', '问医生', 'doctor', 'describe', 'appointment', 'what to bring']},
+  {id: 'checkin', view: 'log', anchor: 'checkinCard', titleKey: 'checkinTitle', textKey: 'checkinIntro',
+    words: ['打卡', '积分', '徽章', '连续', '坚持', '奖励', 'check-in', 'checkin', 'points', 'badge', 'badges', 'streak']},
   {id: 'report', view: 'log', anchor: 'reportCard', titleKey: 'reportTitle', textKey: 'reportIntro',
     words: ['报告', '医生', '打印', '复诊', 'doctor', 'report', 'print', 'check-up']},
   {id: 'plan', view: 'log', anchor: 'planCard', titleKey: 'planTitle', textKey: 'planIntro',
@@ -45,6 +50,9 @@ var SEARCH_FEATURES = [
     words: ['备份', '恢复', '换手机', '导出', 'backup', 'restore', 'export', 'new phone']},
   {id: 'ice', view: 'learn', anchor: 'iceCard', titleKey: 'iceTitle', textKey: 'iceIntro',
     words: ['冰敷', '冰袋', '敷冰', '消肿', 'ice', 'icing', 'ice pack', 'cold pack', 'swelling', 'hielo', 'glace', 'лёд', 'ثلج']},
+  // Not a page: opening it opens the display settings in the header.
+  {id: 'display', view: 'display', anchor: '', titleKey: 'displayOpen', textKey: '',
+    words: ['深色', '夜间', '黑色', '浅色', '字号', '字太小', '字大', '放大', '显示', '颜色', 'dark', 'dark mode', 'night', 'light mode', 'text size', 'bigger text', 'large text', 'font', 'zoom']},
   {id: 'risk', view: 'learn', anchor: 'riskCard', titleKey: 'riskTitle', textKey: 'riskIntro',
     words: ['预防', '容易伤', '风险', '膝盖受伤', '脚踝受伤', 'risk', 'prevent', 'prevention']},
   {id: 'warmup', view: 'learn', anchor: 'warmupCard', titleKey: 'warmupTitle', textKey: 'warmupIntro',

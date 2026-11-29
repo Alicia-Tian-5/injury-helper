@@ -1169,6 +1169,7 @@ function testSpanishSwitch() {
         equal(page.sectionAddressOf('comfort', doc.getElementById('chatTitle')), 'comfort/chat');
         equal(page.sectionAddressOf('learn', doc.getElementById('iceCard')), 'learn/ice');
         equal(doc.getElementById('homeToday').getAttribute('href'), '#log/plan');
+        equal(Array.prototype.map.call(doc.querySelectorAll('#view-home .feature'), function (f) { return f.getAttribute('href'); }).join(','), '#assess,#comfort,#cases,#hospitals,#log,#learn');
         // Tapping the knee also saves "where does it hurt", so put the saved answers back after.
         var savedVisit = localStorage.getItem('injury-helper-doctor-visit');
         doc.querySelector('#bodyFigure [data-region="knee"]').dispatchEvent(new doc.defaultView.MouseEvent('click', {bubbles: true}));
@@ -1211,6 +1212,11 @@ function testSpanishSwitch() {
         equal(keys('上海').indexOf('city-shanghai') >= 0, true);
         equal(keys('ankle', 'zh')[0], 'injury-ankle');
         equal(keys('abcxyz').length, 0);
+        equal(keys('打卡')[0], 'feature-checkin');
+        equal(keys('徽章')[0], 'feature-checkin');
+        equal(keys('心情').indexOf('feature-mood') >= 0, true);
+        equal(keys('深色')[0], 'feature-display');
+        equal(keys('字太小')[0], 'feature-display');
         equal(keys('a', 'en').length, 0);
         equal(keys('pain', 'en').indexOf('feature-chat'), -1);
         equal(keys('膝').length <= 8, true);
