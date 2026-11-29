@@ -391,9 +391,9 @@ h1 a{color:var(--acc)}
 /* While the tour is open the header sits above the dimmed page, so the
    outlined tab can be seen; it cannot be clicked until the tour closes. */
 body.touring .site-header{z-index:21;pointer-events:none}
-.tabs a.tour-target{outline:3px solid #e8a33d;outline-offset:-3px;animation:tour-pulse 1.2s ease-in-out 3}
+.tabs a.tour-target,.search-btn.tour-target{outline:3px solid #e8a33d;outline-offset:-3px;animation:tour-pulse 1.2s ease-in-out 3}
 @keyframes tour-pulse{50%{outline-color:transparent}}
-@media (prefers-reduced-motion:reduce){.tabs a.tour-target{animation:none}}
+@media (prefers-reduced-motion:reduce){.tabs a.tour-target,.search-btn.tour-target{animation:none}}
 @media (max-width:600px){
   .tour-backdrop{align-items:flex-end;padding:0}
   .tour-card{max-width:none;border-radius:14px 14px 0 0;max-height:70vh}
@@ -6971,7 +6971,7 @@ var tour = {step: -1};
 
 function renderTour() {
   $('tourOpen').textContent = t('tourOpen');
-  document.querySelectorAll('#tabs a.tour-target').forEach(function (a) { a.classList.remove('tour-target'); });
+  document.querySelectorAll('.tour-target').forEach(function (element) { element.classList.remove('tour-target'); });
   var open = tour.step >= 0;
   $('tour').hidden = !open;
   document.body.classList.toggle('touring', open);
@@ -7010,6 +7010,7 @@ function renderTour() {
   // On "Right now, you are…" the two big buttons are the way on.
   $('tourNext').hidden = step.id === 'choose';
 
+  (step.outline || []).forEach(function (id) { $(id).classList.add('tour-target'); });
   step.tabs.forEach(function (view) {
     var tab = document.querySelector('#tabs a[data-view="' + view + '"]');
     tab.classList.add('tour-target');

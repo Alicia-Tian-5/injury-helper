@@ -523,7 +523,7 @@ test('doctor visit: questions to ask depend on the injury; every text is in all 
   });
 });
 test('tour: starts with "are you hurt" (no language step), every step is in six languages, and every outlined tab exists', function () {
-  equal(TOUR_STEPS.map(function (step) { return step.id; }).join(','), 'choose,assess,hospitals,recovery,learn');
+  equal(TOUR_STEPS.map(function (step) { return step.id; }).join(','), 'choose,assess,hospitals,recovery,learn,buttons');
   var views = ['home', 'assess', 'comfort', 'cases', 'hospitals', 'log', 'learn'];
   TOUR_STEPS.forEach(function (step) {
     step.tabs.concat(step.go ? [step.go] : []).forEach(function (view) { if (views.indexOf(view) < 0) throw new Error('no view ' + view); });
@@ -1144,7 +1144,10 @@ function testSpanishSwitch() {
         equal(doc.getElementById('tour').hidden, true);
         doc.getElementById('tourOpen').click();
         equal(doc.getElementById('tour').hidden, false);
+        page.showTourStep(page.TOUR_STEPS.length - 1);
+        equal(doc.getElementById('searchBtn').classList.contains('tour-target') && doc.getElementById('displayBtn').classList.contains('tour-target'), true);
         doc.getElementById('tourSkip').click();
+        equal(doc.querySelectorAll('.tour-target').length, 0);
         equal(doc.getElementById('tour').hidden, true);
       });
       test('page: pages with many cards show a contents list first, and each item opens on its own', function () {
