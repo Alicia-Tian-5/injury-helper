@@ -365,6 +365,15 @@ body.touring .site-header{z-index:21;pointer-events:none}
 .trend-rest{color:var(--acc);stroke:var(--acc);fill:var(--acc)}
 .trend-exercise{color:var(--orange);stroke:var(--orange);fill:var(--orange)}
 .trend-legend li span{color:var(--text)}
+.trend-mood{color:var(--green);stroke:var(--green);fill:var(--green)}
+.trend polyline.trend-mood{stroke-dasharray:6 4}
+.mood-scale{display:flex;gap:8px;flex-wrap:wrap}
+.mood-scale label{min-width:52px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--line);border-radius:6px;cursor:pointer;font-size:26px}
+.mood-scale label:has(input:checked){background:var(--acc-soft);border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.mood-scale label:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+.mood-care{background:var(--green-soft);border-radius:6px;padding:12px 14px;margin:12px 0}
+.mood-care p{margin:0 0 8px}
+.mood-care a{display:inline-block;text-decoration:none}
 /* While the report is open it is the only thing in the log, and the only thing printed. */
 #view-log.reporting > section:not(#report){display:none}
 .report-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
@@ -1033,6 +1042,10 @@ h1 a{text-decoration:none}
     <form id="logForm" novalidate>
       <label class="field log-date"><span id="logDateLabel"></span><input type="date" id="logDate"></label>
       <fieldset class="field">
+        <legend id="logMoodLabel"></legend>
+        <div class="mood-scale" id="mood" role="radiogroup" aria-labelledby="logMoodLabel"></div>
+      </fieldset>
+      <fieldset class="field">
         <legend id="logPainLabel"></legend>
         <p class="muted" id="logPainHint"></p>
         <p class="pain-name" id="painRestLabel"></p>
@@ -1052,9 +1065,11 @@ h1 a{text-decoration:none}
       <p class="error" id="logError" role="alert" hidden></p>
     </form>
     <p class="success" id="logSaved" role="status" hidden></p>
+    <div class="mood-care" data-mood-care hidden></div>
   </section>
   <section class="card" id="logListCard">
     <h2 id="logListTitle"></h2>
+    <div class="mood-care" data-mood-care hidden></div>
     <div class="trend" id="logTrend" hidden>
       <h3 id="logTrendTitle"></h3>
       <p class="muted" id="logTrendHint"></p>
@@ -1724,7 +1739,17 @@ var T = {
     iceTipScreen: 'Keep the screen on while icing, or you may not hear the beep.',
     iceGo: 'Ice timer',
     menuIce: 'Count down each icing and see when you can ice again',
-    learnFirstAidTitle: 'First aid tools'
+    learnFirstAidTitle: 'First aid tools',
+    logMoodLabel: 'How do you feel today? (optional)',
+    mood1: 'Very low',
+    mood2: 'Down',
+    mood3: 'So-so',
+    mood4: 'Good',
+    mood5: 'Great',
+    trendMood: 'Mood',
+    moodCare: 'These last few days seem to have been hard. If you would like to talk, you can chat with the AI or call a support line.',
+    moodCareGo: 'Looking after how you feel →',
+    trendMoodHint: 'The dashed line is your mood: higher is better.'
   },
   // Spanish: written by Claude, not yet checked by a Spanish speaker.
   es: {
@@ -2296,7 +2321,17 @@ var T = {
     iceTipScreen: 'Mantén la pantalla encendida mientras pones hielo, o puede que no oigas el pitido.',
     iceGo: 'Temporizador de hielo',
     menuIce: 'Cuenta atrás para cada vez y cuándo puedes repetir',
-    learnFirstAidTitle: 'Herramientas de primeros auxilios'
+    learnFirstAidTitle: 'Herramientas de primeros auxilios',
+    logMoodLabel: '¿Cómo te sientes hoy? (opcional)',
+    mood1: 'Muy mal',
+    mood2: 'Bajo de ánimo',
+    mood3: 'Regular',
+    mood4: 'Bien',
+    mood5: 'Muy bien',
+    trendMood: 'Ánimo',
+    moodCare: 'Estos últimos días parecen haber sido difíciles. Si quieres hablar, puedes charlar con la IA o llamar a una línea de apoyo.',
+    moodCareGo: 'Cuidar cómo te sientes →',
+    trendMoodHint: 'La línea discontinua es tu ánimo: cuanto más alta, mejor.'
   },
   // French: written by Claude, not yet checked by a French speaker.
   fr: {
@@ -2868,7 +2903,17 @@ var T = {
     iceTipScreen: 'Garde l’écran allumé pendant la glace, sinon tu risques de ne pas entendre le bip.',
     iceGo: 'Minuteur de glace',
     menuIce: 'Un compte à rebours à chaque fois, et quand recommencer',
-    learnFirstAidTitle: 'Outils de premiers secours'
+    learnFirstAidTitle: 'Outils de premiers secours',
+    logMoodLabel: 'Comment te sens-tu aujourd’hui ? (facultatif)',
+    mood1: 'Très mal',
+    mood2: 'Pas le moral',
+    mood3: 'Bof',
+    mood4: 'Bien',
+    mood5: 'Super',
+    trendMood: 'Moral',
+    moodCare: 'Ces derniers jours ont l’air difficiles. Si tu as envie de parler, tu peux discuter avec l’IA ou appeler une ligne d’écoute.',
+    moodCareGo: 'Prendre soin de ton moral →',
+    trendMoodHint: 'La ligne en pointillés est ton moral : plus elle est haute, mieux c’est.'
   },
   // Russian: written by Claude, not yet checked by a Russian speaker.
   ru: {
@@ -3440,7 +3485,17 @@ var T = {
     iceTipScreen: 'Не выключай экран, пока держишь лёд, иначе можешь не услышать сигнал.',
     iceGo: 'Таймер для льда',
     menuIce: 'Обратный отсчёт и когда можно повторить',
-    learnFirstAidTitle: 'Первая помощь'
+    learnFirstAidTitle: 'Первая помощь',
+    logMoodLabel: 'Как ты себя чувствуешь сегодня? (необязательно)',
+    mood1: 'Очень плохо',
+    mood2: 'Грустно',
+    mood3: 'Так себе',
+    mood4: 'Хорошо',
+    mood5: 'Отлично',
+    trendMood: 'Настроение',
+    moodCare: 'Последние дни, похоже, были тяжёлыми. Если хочется поговорить, можно написать ИИ или позвонить на линию поддержки.',
+    moodCareGo: 'Поддержка →',
+    trendMoodHint: 'Пунктир — твоё настроение: чем выше, тем лучше.'
   },
   // Arabic: written by Claude, not yet checked by an Arabic speaker. The page
   // reads right to left in Arabic (see isRightToLeft).
@@ -4013,7 +4068,17 @@ var T = {
     iceTipScreen: 'أبقِ الشاشة مضاءة أثناء وضع الثلج، وإلا قد لا تسمع الصفارة.',
     iceGo: 'مؤقت الثلج',
     menuIce: 'عدّ تنازلي لكل مرة، ومتى يمكنك التكرار',
-    learnFirstAidTitle: 'أدوات الإسعاف الأولي'
+    learnFirstAidTitle: 'أدوات الإسعاف الأولي',
+    logMoodLabel: 'كيف تشعر اليوم؟ (اختياري)',
+    mood1: 'سيئ جدًا',
+    mood2: 'حزين',
+    mood3: 'عادي',
+    mood4: 'جيد',
+    mood5: 'رائع',
+    trendMood: 'المزاج',
+    moodCare: 'يبدو أن الأيام الأخيرة كانت صعبة. إذا رغبت في الحديث، يمكنك الدردشة مع الذكاء الاصطناعي أو الاتصال بخط الدعم.',
+    moodCareGo: 'الاهتمام بمشاعرك ←',
+    trendMoodHint: 'الخط المتقطع هو مزاجك: كلما ارتفع كان أفضل.'
   },
   zh: {
     title: '运动损伤急救助手',
@@ -4583,7 +4648,17 @@ var T = {
     iceTipScreen: '冰敷时保持屏幕亮着，不然可能听不到提示音。',
     iceGo: '冰敷计时器',
     menuIce: '每次冰敷倒计时，告诉你什么时候能再敷',
-    learnFirstAidTitle: '急救工具'
+    learnFirstAidTitle: '急救工具',
+    logMoodLabel: '今天心情怎么样？（可以不选）',
+    mood1: '很难受',
+    mood2: '有点低落',
+    mood3: '一般',
+    mood4: '还不错',
+    mood5: '很好',
+    trendMood: '心情',
+    moodCare: '这几天好像不太好受。想找人聊聊的话，可以和 AI 聊聊，或者打心理热线。',
+    moodCareGo: '去心理安慰 →',
+    trendMoodHint: '虚线是心情，越高心情越好。'
   }
 };
 
@@ -7548,7 +7623,7 @@ var checkin = {status: 'loading', summary: null, seen: readSetting(CHECKIN_SEEN_
 
 function logProblemText(p) {
   if (p.field === 'date') return t(p.problem === 'future' ? 'logProblemFuture' : 'logProblemDate');
-  if (LOG_PAIN_FIELDS.indexOf(p.field) >= 0) return t('logProblemPain');
+  if (LOG_PAIN_FIELDS.indexOf(p.field) >= 0 || p.field === 'mood') return t('logProblemPain');
   if (p.problem === 'tooLong') return t('logProblemTooLong').replace('{0}', LOG_TEXT_MAX);
   return t('logProblemText');
 }
@@ -7560,10 +7635,23 @@ function formatLogDate(dateString) {
   return date.toLocaleDateString(lang === 'zh' ? 'zh-CN' : lang, {year: 'numeric', month: 'short', day: 'numeric', weekday: 'short'});
 }
 
-// " · At rest 3/10 · During exercises 5/10", or '' when no pain was scored.
+// " · 🙂 · At rest 3/10 · During exercises 5/10", or '' when nothing was scored.
 function entryPainText(entry) {
-  return LOG_PAIN_FIELDS.filter(function (field) { return entry[field] != null; })
+  var mood = entry.mood != null ? ' · ' + LOG_MOOD_FACES[entry.mood - 1] : '';
+  return mood + LOG_PAIN_FIELDS.filter(function (field) { return entry[field] != null; })
     .map(function (field) { return ' · ' + t(field + 'Shown').replace('{0}', entry[field]); }).join('');
+}
+
+// After several low days in a row, a gentle word and a way to the comfort page,
+// on both the form and the list of records.
+function renderMoodCare() {
+  var show = log.status === 'ready' && moodNeedsCare(log.entries, logDateString(new Date()));
+  document.querySelectorAll('[data-mood-care]').forEach(function (box) {
+    box.hidden = !show;
+    box.innerHTML = '<p></p><a class="secondary" href="#comfort"></a>';
+    box.querySelector('p').textContent = t('moodCare');
+    box.querySelector('a').textContent = t('moodCareGo');
+  });
 }
 
 function logEntryCard(entry) {
@@ -7592,7 +7680,8 @@ function logEntryCard(entry) {
 }
 
 function renderLog() {
-  ['logTitle', 'logIntro', 'logDateLabel', 'logPainLabel', 'logPainHint', 'painRestLabel', 'painExerciseLabel', 'logTextLabel', 'logPhotoLabel', 'logPhotoRemove', 'logPhotoBad', 'logListTitle']
+  $('mood').querySelectorAll('input').forEach(function (input) { input.setAttribute('aria-label', t(input.dataset.moodName)); });
+  ['logTitle', 'logIntro', 'logDateLabel', 'logMoodLabel', 'logPainLabel', 'logPainHint', 'painRestLabel', 'painExerciseLabel', 'logTextLabel', 'logPhotoLabel', 'logPhotoRemove', 'logPhotoBad', 'logListTitle']
     .forEach(function (id) { $(id).textContent = t(id); });
   $('logText').placeholder = t('logPlaceholder');
   $('logPhotoBtn').textContent = t(log.photo ? 'logPhotoChange' : 'logPhotoBtn');
@@ -7615,13 +7704,16 @@ function renderLog() {
   var list = $('logList');
   list.innerHTML = '';
   if (log.status === 'ready') log.entries.forEach(function (entry) { list.appendChild(logEntryCard(entry)); });
+  renderMoodCare();
   renderPainTrend();
   renderReportCard();
   renderBackupCard();
 }
 
-var TREND_CLASSES = {painRest: 'trend-rest', painExercise: 'trend-exercise'};
-var TREND_NAMES = {painRest: 'trendRest', painExercise: 'trendExercise'};
+var TREND_CLASSES = {painRest: 'trend-rest', painExercise: 'trend-exercise', mood: 'trend-mood'};
+var TREND_NAMES = {painRest: 'trendRest', painExercise: 'trendExercise', mood: 'trendMood'};
+// The page's chart adds the mood; the report for the doctor leaves it out.
+var LOG_TREND_FIELDS = LOG_PAIN_FIELDS.concat(['mood']);
 
 // A score like 2.5 as "2.5", and 3 as "3".
 function trendScore(score) { return String(Math.round(score * 10) / 10); }
@@ -7632,10 +7724,12 @@ function svgElement(name, attributes) {
   return element;
 }
 
-// A line chart of the two pain scores. Days are spaced by real time, so a
-// week without records shows as a longer gap. It is drawn at the box's real
-// width, so the labels keep their size on a phone.
-function painTrendChart(points, width) {
+// A line chart of the two pain scores, and the mood when `fields` has it
+// (1 😢 to 5 😄, drawn on the same 0–10 height, dashed). Days are spaced by
+// real time, so a week without records shows as a longer gap. It is drawn at
+// the box's real width, so the labels keep their size on a phone.
+function painTrendChart(points, width, fields) {
+  fields = fields || LOG_PAIN_FIELDS;
   var height = 220, left = 30, right = 12, top = 12, bottom = 30;
   var totalDays = Math.max(1, daysBetween(points[0].date, points[points.length - 1].date));
   function x(date) { return left + daysBetween(points[0].date, date) / totalDays * (width - left - right); }
@@ -7653,14 +7747,16 @@ function painTrendChart(points, width) {
     label.textContent = formatShortDate(point.date);
     svg.appendChild(label);
   });
-  LOG_PAIN_FIELDS.forEach(function (field) {
+  function height10(field, score) { return field === 'mood' ? (score - 1) / (LOG_MOOD_FACES.length - 1) * LOG_PAIN_MAX : score; }
+  fields.forEach(function (field) {
     var scored = points.filter(function (point) { return point[field] !== null; });
-    var line = svgElement('polyline', {class: TREND_CLASSES[field], points: scored.map(function (point) { return x(point.date) + ',' + y(point[field]); }).join(' ')});
+    var line = svgElement('polyline', {class: TREND_CLASSES[field], points: scored.map(function (point) { return x(point.date) + ',' + y(height10(field, point[field])); }).join(' ')});
     svg.appendChild(line);
     scored.forEach(function (point) {
-      var dot = svgElement('circle', {class: TREND_CLASSES[field], cx: x(point.date), cy: y(point[field]), r: 4.5});
+      var dot = svgElement('circle', {class: TREND_CLASSES[field], cx: x(point.date), cy: y(height10(field, point[field])), r: 4.5});
       var tip = svgElement('title', {});
-      tip.textContent = formatShortDate(point.date) + ' · ' + t(TREND_NAMES[field]) + ' ' + trendScore(point[field]) + '/10';
+      tip.textContent = formatShortDate(point.date) + ' · ' + t(TREND_NAMES[field]) + ' ' +
+        (field === 'mood' ? moodFace(point.mood) : trendScore(point[field]) + '/10');
       dot.appendChild(tip);
       svg.appendChild(dot);
     });
@@ -7679,16 +7775,32 @@ function renderPainTrend() {
   var ready = log.status === 'ready' && log.entries.length > 0;
   $('logTrend').hidden = !ready;
   if (!ready) return;
-  var points = painTrend(log.entries);
+  var points = painTrend(log.entries, LOG_TREND_FIELDS);
   $('logTrendTitle').textContent = t('logTrendTitle');
-  $('logTrendHint').textContent = t(points.length === 0 ? 'logTrendNone' : points.length === 1 ? 'logTrendOneMore' : 'logTrendHint');
+  var hasMood = points.some(function (point) { return point.mood !== null; });
+  $('logTrendHint').textContent = t(points.length === 0 ? 'logTrendNone' : points.length === 1 ? 'logTrendOneMore' : 'logTrendHint') +
+    (points.length > 1 && hasMood ? ' ' + t('trendMoodHint') : '');
   var chart = $('logTrendChart');
   var legend = $('logTrendLegend');
   chart.innerHTML = '';
   legend.innerHTML = '';
   if (points.length < 2) return;
-  chart.appendChild(painTrendChart(points, Math.max(260, chart.clientWidth || 600)));
+  chart.appendChild(painTrendChart(points, Math.max(260, chart.clientWidth || 600), LOG_TREND_FIELDS));
   fillPainLegend(legend, painSummary(points));
+  var moods = points.filter(function (point) { return point.mood !== null; });
+  if (moods.length > 0) {
+    var item = legend.appendChild(document.createElement('li'));
+    item.className = TREND_CLASSES.mood;
+    var first = moodFace(moods[0].mood);
+    var last = moodFace(moods[moods.length - 1].mood);
+    item.appendChild(document.createElement('span')).textContent = t('trendMood') + ' ' +
+      (moods.length === 1 ? first : t('trendChange').replace('{0}', first).replace('{1}', last));
+  }
+}
+
+// An averaged mood (such as 3.5) as the nearest face.
+function moodFace(mood) {
+  return LOG_MOOD_FACES[Math.round(mood) - 1];
 }
 
 // "Pain at rest 6 → 2" for each kind of pain that was scored.
@@ -7974,7 +8086,7 @@ $('logPhotoRemove').addEventListener('click', function () {
 $('logForm').addEventListener('submit', function (e) {
   e.preventDefault();
   var input = {date: $('logDate').value, text: $('logText').value, photo: log.photo};
-  LOG_PAIN_FIELDS.forEach(function (field) {
+  LOG_PAIN_FIELDS.concat(['mood']).forEach(function (field) {
     var chosen = $(field).querySelector('input:checked');
     input[field] = chosen ? chosen.value : '';
   });
@@ -8000,18 +8112,25 @@ $('logForm').addEventListener('submit', function (e) {
   });
 });
 
-// One button per pain score. Tapping the chosen score again clears it,
-// since the score is optional.
+// One button per score: 0–10 for pain, a face for the mood. Tapping the
+// chosen one again clears it, since every score is optional.
 function buildPainScale(field) {
   var scale = $(field);
-  for (var score = 0; score <= LOG_PAIN_MAX; score++) {
+  var values = [];
+  if (field === 'mood') {
+    LOG_MOOD_FACES.forEach(function (face, i) { values.push({value: i + 1, shown: face}); });
+  } else {
+    for (var score = 0; score <= LOG_PAIN_MAX; score++) values.push({value: score, shown: score});
+  }
+  values.forEach(function (one) {
     var label = document.createElement('label');
     label.innerHTML = '<input type="radio" class="visually-hidden"><span></span>';
     label.querySelector('input').name = field;
-    label.querySelector('input').value = score;
-    label.querySelector('span').textContent = score;
+    label.querySelector('input').value = one.value;
+    label.querySelector('span').textContent = one.shown;
+    if (field === 'mood') label.querySelector('input').dataset.moodName = 'mood' + one.value;
     scale.appendChild(label);
-  }
+  });
   var checkedBefore = null;
   scale.addEventListener('pointerdown', function () {
     checkedBefore = scale.querySelector('input:checked');
@@ -8024,7 +8143,7 @@ function buildPainScale(field) {
   });
 }
 
-LOG_PAIN_FIELDS.forEach(buildPainScale);
+LOG_PAIN_FIELDS.concat(['mood']).forEach(buildPainScale);
 resetLogDate();
 loadLog();
 

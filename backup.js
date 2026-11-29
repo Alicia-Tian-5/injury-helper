@@ -19,6 +19,7 @@ function makeBackup(entries, items, marks, now, training, warmupDays) {
         date: entry.date, text: entry.text,
         painRest: entry.painRest == null ? null : entry.painRest,
         painExercise: entry.painExercise == null ? null : entry.painExercise,
+        mood: entry.mood == null ? null : entry.mood,
         photo: entry.photo || null, createdAt: entry.createdAt
       };
     }),

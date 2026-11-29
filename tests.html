@@ -605,6 +605,37 @@ test('ice timer: counts down from the end time, pauses, and finishing starts an 
   equal(iceCountOn(done, logDateString(new Date(start + 19 * 60000))), 1);
   equal(iceNextTime(iceEmpty(), start), null);
 });
+test('mood: optional, from 1 to 5, and older records without one still pass', function () {
+  var entry = logEntryFromForm({date: '2026-11-29', text: 'ok', mood: '4'}, new Date(1));
+  equal(entry.mood, 4);
+  equal(logEntryProblems(entry, '2026-11-29').length, 0);
+  equal(logEntryFromForm({date: '2026-11-29', text: 'ok', mood: ''}, new Date(1)).mood, null);
+  equal(logEntryProblems({date: '2026-11-29', text: 'ok', painRest: null, painExercise: null, mood: 6}, '2026-11-29')[0].field, 'mood');
+  equal(logEntryProblems({date: '2026-11-29', text: 'old', painRest: null, painExercise: null}, '2026-11-29').length, 0);
+});
+test('mood: the page trend includes it, the report trend does not', function () {
+  var entries = [{date: '2026-11-27', painRest: 5, painExercise: null, mood: 2}, {date: '2026-11-28', painRest: null, painExercise: null, mood: 4}];
+  equal(painTrend(entries).length, 1);
+  var withMood = painTrend(entries, LOG_PAIN_FIELDS.concat(['mood']));
+  equal(withMood.map(function (point) { return point.mood; }).join(','), '2,4');
+});
+test('mood: three low days in a row, up to yesterday, ask for care; a good day or a gap does not', function () {
+  function days(moods, last) {
+    return moods.map(function (mood, i) { return {date: addDays(last, i - moods.length + 1), painRest: null, painExercise: null, mood: mood}; });
+  }
+  equal(moodNeedsCare(days([2, 1, 2], '2026-11-29'), '2026-11-29'), true);
+  equal(moodNeedsCare(days([2, 1, 2], '2026-11-28'), '2026-11-29'), true);
+  equal(moodNeedsCare(days([2, 1, 2], '2026-11-26'), '2026-11-29'), false);
+  equal(moodNeedsCare(days([2, 3, 2], '2026-11-29'), '2026-11-29'), false);
+  equal(moodNeedsCare(days([1, 2], '2026-11-29'), '2026-11-29'), false);
+  var gap = days([1, 1], '2026-11-25').concat(days([1], '2026-11-29'));
+  equal(moodNeedsCare(gap, '2026-11-29'), false);
+});
+test('backup: keeps the mood of each record', function () {
+  var entry = {date: '2026-11-29', text: 'ok', painRest: null, painExercise: null, mood: 3, photo: null, createdAt: 1};
+  var backup = readBackup(JSON.stringify(makeBackup([entry], [], [], new Date(1))));
+  equal(backup.entries[0].mood, 3);
+});
 test('return to sport: any "no" means not yet, with what to work on', function () {
   var answers = {walk: 'yes', swelling: 'yes', motion: 'yes', balance: 'no', hop: 'yes', cutting: 'yes'};
   var result = returnToSportResult('ankle', answers, '', '');

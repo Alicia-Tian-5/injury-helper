@@ -14,6 +14,11 @@ var LOG_PAIN_MAX = 10;
 // Two optional pain scores: at rest, and while doing the rehab exercises.
 var LOG_PAIN_FIELDS = ['painRest', 'painExercise'];
 
+// An optional mood for the day, from 1 (😢) to 5 (😄).
+var LOG_MOOD_FACES = ['😢', '😟', '😐', '🙂', '😄'];
+var LOG_MOOD_LOW = 2;
+var LOG_MOOD_LOW_DAYS = 3;
+
 // A chosen score as text ('' when none was chosen) to a number or null.
 function painScore(value) {
   var text = String(value == null ? '' : value);
@@ -27,6 +32,7 @@ function logEntryFromForm(input, now) {
     text: String(input.text || '').trim(),
     painRest: painScore(input.painRest),
     painExercise: painScore(input.painExercise),
+    mood: painScore(input.mood),
     photo: input.photo || null,
     createdAt: now.getTime()
   };
@@ -46,6 +52,9 @@ function logEntryProblems(entry, today) {
     var pain = entry[field];
     if (pain !== null && !(Number.isInteger(pain) && pain >= 0 && pain <= LOG_PAIN_MAX)) problems.push({field: field, problem: 'outOfRange'});
   });
+  // Records saved before moods existed have none.
+  var mood = entry.mood;
+  if (mood != null && !(Number.isInteger(mood) && mood >= 1 && mood <= LOG_MOOD_FACES.length)) problems.push({field: 'mood', problem: 'outOfRange'});
   return problems;
 }
 
@@ -66,11 +75,13 @@ function daysBetween(from, to) {
 
 // One point per day that has a pain score, oldest first, for the trend
 // chart. Several records on one day are averaged (to one decimal); a score
-// nobody gave that day is null.
-function painTrend(entries) {
+// nobody gave that day is null. `fields` defaults to the two pain scores;
+// the page's own chart adds 'mood', the report for the doctor does not.
+function painTrend(entries, fields) {
+  fields = fields || LOG_PAIN_FIELDS;
   var days = {};
   entries.forEach(function (entry) {
-    LOG_PAIN_FIELDS.forEach(function (field) {
+    fields.forEach(function (field) {
       if (entry[field] === null || entry[field] === undefined) return;
       var day = days[entry.date] = days[entry.date] || {};
       day[field] = (day[field] || []).concat(entry[field]);
@@ -78,12 +89,24 @@ function painTrend(entries) {
   });
   return Object.keys(days).sort().map(function (date) {
     var point = {date: date};
-    LOG_PAIN_FIELDS.forEach(function (field) {
+    fields.forEach(function (field) {
       var scores = days[date][field];
       point[field] = scores ? Math.round(scores.reduce(function (a, b) { return a + b; }, 0) / scores.length * 10) / 10 : null;
     });
     return point;
   });
+}
+
+// Whether the last LOG_MOOD_LOW_DAYS days with a mood are back to back,
+// all low (😢 or 😟 on average), and the latest is today or yesterday.
+function moodNeedsCare(entries, today) {
+  var days = painTrend(entries, ['mood']).filter(function (point) { return point.mood !== null; }).reverse();
+  if (days.length < LOG_MOOD_LOW_DAYS || daysBetween(days[0].date, today) > 1) return false;
+  for (var i = 0; i < LOG_MOOD_LOW_DAYS; i++) {
+    if (days[i].mood > LOG_MOOD_LOW) return false;
+    if (i > 0 && daysBetween(days[i].date, days[i - 1].date) !== 1) return false;
+  }
+  return true;
 }
 
 // ---- Storage in this browser ----
