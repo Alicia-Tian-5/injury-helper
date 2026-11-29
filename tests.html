@@ -1191,6 +1191,13 @@ function testSpanishSwitch() {
         else localStorage.setItem('injury-helper-doctor-visit', savedVisit);
         go('');
       });
+      test('page: link previews and tools that do not run code get a summary, which a browser hides', function () {
+        equal(doc.querySelector('meta[name="description"]').content.length > 40, true);
+        equal(doc.querySelector('meta[property="og:image"]').content.indexOf('https://') === 0, true);
+        var summary = doc.querySelector('.static-summary');
+        equal(summary.textContent.indexOf('JavaScript') >= 0, true);
+        equal(doc.defaultView.getComputedStyle(summary).display, 'none');
+      });
       test('page: starts without errors, so every heading and button has its text', function () {
         var empty = [].slice.call(doc.querySelectorAll('h1, h2, h3, button, summary'))
           .filter(function (element) {
