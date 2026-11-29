@@ -13,6 +13,8 @@ var SEARCH_LANGUAGES = ['en', 'es', 'fr', 'ru', 'ar', 'zh'];
 var SEARCH_FEATURES = [
   {id: 'assess', view: 'assess', anchor: '', titleKey: 'navAssess', textKey: 'welcomeText',
     words: ['受伤', '急救', '自测', '怎么办', '疼', '痛', 'hurt', 'injury', 'injured', 'first aid', 'pain']},
+  {id: 'bodyMap', view: 'assess', anchor: 'bodyMapCard', titleKey: 'bodyMapTitle', textKey: 'bodyMapIntro',
+    words: ['哪里疼', '部位', '身体', '人体图', 'body', 'body map', 'where it hurts']},
   {id: 'chat', view: 'comfort', anchor: 'chatTitle', titleKey: 'chatTitle', textKey: 'chatIntro',
     words: ['难过', '心情', '焦虑', '害怕', '聊天', '聊聊', '人工智能', 'ai', 'sad', 'anxious', 'worried', 'talk', 'feeling down', 'triste', 'moral', 'грустно', 'حزين']},
   {id: 'group', view: 'comfort', anchor: 'groupCard', titleKey: 'groupTitle', textKey: 'groupIntro',

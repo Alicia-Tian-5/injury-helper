@@ -30,6 +30,7 @@ body{margin:0;padding:16px;background:#fff;color:#1d2330;font:15px/1.5 -apple-sy
 <script src="backup.js"></script>
 <script src="checkin.js"></script>
 <script src="ice-timer.js"></script>
+<script src="body-map.js"></script>
 <script src="group-chat.js"></script>
 <script src="friends.js"></script>
 <script src="knowledge.js"></script>
@@ -636,6 +637,27 @@ test('backup: keeps the mood of each record', function () {
   var backup = readBackup(JSON.stringify(makeBackup([entry], [], [], new Date(1))));
   equal(backup.entries[0].mood, 3);
 });
+test('body map: every region has a name in six languages, common injuries that exist, and a body part for the doctor visit', function () {
+  Object.keys(BODY_REGIONS).forEach(function (id) {
+    var region = BODY_REGIONS[id];
+    ['en', 'es', 'fr', 'ru', 'ar', 'zh'].forEach(function (code) { if (!region.name[code]) throw new Error('missing ' + code + ' in ' + id); });
+    equal(region.injuries.length > 0, true);
+    region.injuries.forEach(function (injury) { if (!findInjury(injury)) throw new Error(id + ': no injury ' + injury); });
+    if (!DV_PARTS.some(function (part) { return part.id === region.part; })) throw new Error(id + ': no part ' + region.part);
+  });
+  BODY_SHAPES.forEach(function (shape) {
+    [shape.front, shape.back].forEach(function (id) { if (id && !BODY_REGIONS[id]) throw new Error('no region ' + id); });
+  });
+});
+test('body map: the front shows the kneecap first for the knee, the back has the back of the thigh and the heel', function () {
+  equal(BODY_REGIONS.knee.injuries[0], 'patella');
+  equal(BODY_REGIONS.ankle.injuries[0], 'ankle');
+  equal(BODY_REGIONS.thighBack.injuries[0], 'strain');
+  var back = bodyRegionsOn('back');
+  equal(back.indexOf('thighBack') >= 0 && back.indexOf('heel') >= 0 && back.indexOf('lowerBack') >= 0, true);
+  equal(bodyRegionsOn('front').indexOf('heel'), -1);
+  equal(bodyRegionsOn('front').indexOf('knee') >= 0, true);
+});
 test('return to sport: any "no" means not yet, with what to work on', function () {
   var answers = {walk: 'yes', swelling: 'yes', motion: 'yes', balance: 'no', hop: 'yes', cutting: 'yes'};
   var result = returnToSportResult('ankle', answers, '', '');
@@ -1140,6 +1162,13 @@ function testSpanishSwitch() {
         equal(page.sectionAddressOf('comfort', doc.getElementById('chatTitle')), 'comfort/chat');
         equal(page.sectionAddressOf('learn', doc.getElementById('iceCard')), 'learn/ice');
         equal(doc.getElementById('homeToday').getAttribute('href'), '#log/plan');
+        // Tapping the knee also saves "where does it hurt", so put the saved answers back after.
+        var savedVisit = localStorage.getItem('injury-helper-doctor-visit');
+        doc.querySelector('#bodyFigure [data-region="knee"]').dispatchEvent(new doc.defaultView.MouseEvent('click', {bubbles: true}));
+        equal(doc.querySelectorAll('#bodyInjuries button').length, page.BODY_REGIONS.knee.injuries.length);
+        equal(page.dv.answers.part, 'knee');
+        if (savedVisit === null) localStorage.removeItem('injury-helper-doctor-visit');
+        else localStorage.setItem('injury-helper-doctor-visit', savedVisit);
         go('');
       });
       test('page: starts without errors, so every heading and button has its text', function () {

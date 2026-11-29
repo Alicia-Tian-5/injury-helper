@@ -295,6 +295,22 @@ h1 a{color:var(--acc)}
 [dir=rtl] .page-menu a::after{content:"‹"}
 .page-back{display:inline-block;margin:0 0 12px;padding:8px 0;font-weight:600;color:var(--acc);text-decoration:none}
 .section-off{display:none !important}
+.body-sides{display:flex;gap:8px;margin:8px 0 4px}
+.body-sides button{flex:1;max-width:160px}
+.body-sides button[aria-pressed="true"]{background:var(--acc);color:var(--on-acc)}
+.body-layout{display:grid;gap:12px;align-items:start}
+@media (min-width:700px){.body-layout{grid-template-columns:240px 1fr}}
+.body-figure-box{display:flex;justify-content:center}
+.body-figure{width:100%;max-width:240px;height:auto;touch-action:manipulation}
+.body-base .shape{fill:var(--line)}
+.body-part{cursor:pointer;outline:none}
+.body-part .shape{fill:var(--acc-soft);stroke:var(--acc);stroke-width:1.5}
+.body-part .hit{fill:transparent;stroke:transparent;stroke-width:14}
+.body-part:hover .shape{fill:#b9cde3}
+.body-part[aria-pressed="true"] .shape{fill:var(--acc)}
+.body-part:focus-visible .shape{stroke:var(--orange);stroke-width:3}
+.body-choice h3{margin-top:4px}
+.body-all{margin:10px 0 0;padding:8px 0}
 .ice-go{display:inline-block;margin-top:8px;text-decoration:none}
 #iceCard .warmup-clock{margin-top:0}
 .checkin-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 6px}
@@ -641,7 +657,24 @@ h1 a{text-decoration:none}
 </section>
 </div>
 
-<section class="card">
+<section class="card body-map" id="bodyMapCard">
+  <h2 id="bodyMapTitle"></h2>
+  <p class="muted" id="bodyMapIntro"></p>
+  <div class="body-sides" role="group" aria-labelledby="bodyMapTitle">
+    <button type="button" class="secondary" id="bodyFront" aria-pressed="true"></button>
+    <button type="button" class="secondary" id="bodyBack" aria-pressed="false"></button>
+  </div>
+  <div class="body-layout">
+    <div class="body-figure-box" id="bodyFigure"></div>
+    <div class="body-choice" id="bodyChoice" aria-live="polite" hidden>
+      <h3 id="bodyChoiceTitle"></h3>
+      <div class="injuries" id="bodyInjuries"></div>
+    </div>
+  </div>
+  <button type="button" class="link-btn body-all" id="bodyMapAll"></button>
+</section>
+
+<section class="card" id="pickCard">
   <h2 id="pickTitle"></h2>
   <div class="injuries" id="categories"></div>
   <div id="subPick" hidden>
@@ -1164,6 +1197,7 @@ h1 a{text-decoration:none}
 <script src="backup.js"></script>
 <script src="checkin.js"></script>
 <script src="ice-timer.js"></script>
+<script src="body-map.js"></script>
 <script src="group-chat.js"></script>
 <script src="friends.js"></script>
 <script src="account.js"></script>
@@ -1178,7 +1212,7 @@ var T = {
     langGroup: 'Interface language',
     alertTitle: 'Call for help right away if:',
     numbers: 'Emergency: 911 (US) · 120 (China)',
-    pickTitle: 'What happened?',
+    pickTitle: 'Or pick the kind of injury',
     subTitle: 'Which one?',
     questionsTitle: 'Answer a few questions',
     assess: 'See what to do',
@@ -1749,7 +1783,13 @@ var T = {
     trendMood: 'Mood',
     moodCare: 'These last few days seem to have been hard. If you would like to talk, you can chat with the AI or call a support line.',
     moodCareGo: 'Looking after how you feel →',
-    trendMoodHint: 'The dashed line is your mood: higher is better.'
+    trendMoodHint: 'The dashed line is your mood: higher is better.',
+    bodyMapTitle: 'Where does it hurt? Tap it',
+    bodyMapIntro: 'Tap the place on the body to see the injuries common there.',
+    bodyFront: 'Front',
+    bodyBack: 'Back',
+    bodyMapCommon: '{0}: common injuries',
+    bodyMapAll: 'None of these? Choose from the full list'
   },
   // Spanish: written by Claude, not yet checked by a Spanish speaker.
   es: {
@@ -1760,7 +1800,7 @@ var T = {
     translatedNote: 'Traducción automática, solo como referencia. Si tienes dudas, consulta la versión en inglés o a un médico.',
     alertTitle: 'Pide ayuda de inmediato si:',
     numbers: 'Emergencias: 911 (EE. UU.) · 120 (China)',
-    pickTitle: '¿Qué pasó?',
+    pickTitle: 'O elige el tipo de lesión',
     subTitle: '¿Cuál de estas?',
     questionsTitle: 'Responde unas preguntas',
     assess: 'Ver qué hacer',
@@ -2331,7 +2371,13 @@ var T = {
     trendMood: 'Ánimo',
     moodCare: 'Estos últimos días parecen haber sido difíciles. Si quieres hablar, puedes charlar con la IA o llamar a una línea de apoyo.',
     moodCareGo: 'Cuidar cómo te sientes →',
-    trendMoodHint: 'La línea discontinua es tu ánimo: cuanto más alta, mejor.'
+    trendMoodHint: 'La línea discontinua es tu ánimo: cuanto más alta, mejor.',
+    bodyMapTitle: '¿Dónde te duele? Tócalo',
+    bodyMapIntro: 'Toca la zona del cuerpo para ver las lesiones más comunes allí.',
+    bodyFront: 'Delante',
+    bodyBack: 'Detrás',
+    bodyMapCommon: '{0}: lesiones comunes',
+    bodyMapAll: '¿Ninguna? Elige de la lista completa'
   },
   // French: written by Claude, not yet checked by a French speaker.
   fr: {
@@ -2342,7 +2388,7 @@ var T = {
     translatedNote: 'Traduction automatique, à titre indicatif. En cas de doute, fie-toi à la version anglaise ou à un médecin.',
     alertTitle: 'Demande de l’aide tout de suite si :',
     numbers: 'Urgences : 911 (États-Unis) · 120 (Chine)',
-    pickTitle: 'Que s’est-il passé ?',
+    pickTitle: 'Ou choisis le type de blessure',
     subTitle: 'Laquelle de ces blessures ?',
     questionsTitle: 'Réponds à quelques questions',
     assess: 'Voir quoi faire',
@@ -2913,7 +2959,13 @@ var T = {
     trendMood: 'Moral',
     moodCare: 'Ces derniers jours ont l’air difficiles. Si tu as envie de parler, tu peux discuter avec l’IA ou appeler une ligne d’écoute.',
     moodCareGo: 'Prendre soin de ton moral →',
-    trendMoodHint: 'La ligne en pointillés est ton moral : plus elle est haute, mieux c’est.'
+    trendMoodHint: 'La ligne en pointillés est ton moral : plus elle est haute, mieux c’est.',
+    bodyMapTitle: 'Où as-tu mal ? Touche l’endroit',
+    bodyMapIntro: 'Touche la zone du corps pour voir les blessures fréquentes à cet endroit.',
+    bodyFront: 'Devant',
+    bodyBack: 'Derrière',
+    bodyMapCommon: '{0} : blessures fréquentes',
+    bodyMapAll: 'Aucune ne correspond ? Choisis dans la liste complète'
   },
   // Russian: written by Claude, not yet checked by a Russian speaker.
   ru: {
@@ -2924,7 +2976,7 @@ var T = {
     translatedNote: 'Автоматический перевод, только для справки. Если сомневаешься, смотри английскую версию или спроси врача.',
     alertTitle: 'Сразу зови на помощь, если:',
     numbers: 'Экстренные службы: 911 (США) · 120 (Китай)',
-    pickTitle: 'Что случилось?',
+    pickTitle: 'Или выбери вид травмы',
     subTitle: 'Что именно?',
     questionsTitle: 'Ответь на несколько вопросов',
     assess: 'Узнать, что делать',
@@ -3495,7 +3547,13 @@ var T = {
     trendMood: 'Настроение',
     moodCare: 'Последние дни, похоже, были тяжёлыми. Если хочется поговорить, можно написать ИИ или позвонить на линию поддержки.',
     moodCareGo: 'Поддержка →',
-    trendMoodHint: 'Пунктир — твоё настроение: чем выше, тем лучше.'
+    trendMoodHint: 'Пунктир — твоё настроение: чем выше, тем лучше.',
+    bodyMapTitle: 'Где болит? Нажми на это место',
+    bodyMapIntro: 'Нажми на часть тела, чтобы увидеть частые травмы в этом месте.',
+    bodyFront: 'Спереди',
+    bodyBack: 'Сзади',
+    bodyMapCommon: '{0}: частые травмы',
+    bodyMapAll: 'Ничего не подходит? Выбери из полного списка'
   },
   // Arabic: written by Claude, not yet checked by an Arabic speaker. The page
   // reads right to left in Arabic (see isRightToLeft).
@@ -3507,7 +3565,7 @@ var T = {
     translatedNote: 'ترجمة آلية، للاسترشاد فقط. إن كان لديك شك، فارجع إلى النسخة الإنجليزية أو اسأل طبيبًا.',
     alertTitle: 'اطلب المساعدة فورًا إذا:',
     numbers: 'الطوارئ: 911 (الولايات المتحدة) · 120 (الصين)',
-    pickTitle: 'ماذا حدث؟',
+    pickTitle: 'أو اختر نوع الإصابة',
     subTitle: 'ما هي بالضبط؟',
     questionsTitle: 'أجب عن بضعة أسئلة',
     assess: 'اعرف ماذا تفعل',
@@ -4078,7 +4136,13 @@ var T = {
     trendMood: 'المزاج',
     moodCare: 'يبدو أن الأيام الأخيرة كانت صعبة. إذا رغبت في الحديث، يمكنك الدردشة مع الذكاء الاصطناعي أو الاتصال بخط الدعم.',
     moodCareGo: 'الاهتمام بمشاعرك ←',
-    trendMoodHint: 'الخط المتقطع هو مزاجك: كلما ارتفع كان أفضل.'
+    trendMoodHint: 'الخط المتقطع هو مزاجك: كلما ارتفع كان أفضل.',
+    bodyMapTitle: 'أين يؤلمك؟ اضغط عليه',
+    bodyMapIntro: 'اضغط على مكان في الجسم لترى الإصابات الشائعة فيه.',
+    bodyFront: 'من الأمام',
+    bodyBack: 'من الخلف',
+    bodyMapCommon: '{0}: إصابات شائعة',
+    bodyMapAll: 'لا شيء منها؟ اختر من القائمة الكاملة'
   },
   zh: {
     title: '运动损伤急救助手',
@@ -4087,7 +4151,7 @@ var T = {
     langGroup: '界面语言',
     alertTitle: '出现以下情况，立刻求助：',
     numbers: '急救电话：120（中国）· 911（美国）',
-    pickTitle: '哪里受伤了？',
+    pickTitle: '或者直接选受伤类型',
     subTitle: '具体是哪一种？',
     questionsTitle: '回答几个问题',
     assess: '查看处理建议',
@@ -4658,7 +4722,13 @@ var T = {
     trendMood: '心情',
     moodCare: '这几天好像不太好受。想找人聊聊的话，可以和 AI 聊聊，或者打心理热线。',
     moodCareGo: '去心理安慰 →',
-    trendMoodHint: '虚线是心情，越高心情越好。'
+    trendMoodHint: '虚线是心情，越高心情越好。',
+    bodyMapTitle: '哪里疼？点一下',
+    bodyMapIntro: '在人体图上点疼的地方，看看那里常见的伤。',
+    bodyFront: '正面',
+    bodyBack: '背面',
+    bodyMapCommon: '{0}：常见的伤',
+    bodyMapAll: '都不像？从全部列表里选'
   }
 };
 
@@ -6019,6 +6089,7 @@ function renderAll() {
   renderSearch();
   renderCheckin();
   renderIce();
+  renderBodyMap();
   renderPageMenus();
   updateHeaderHeight();
   renderGroupChat();
@@ -7324,6 +7395,97 @@ $('iceStopBtn').addEventListener('click', function () {
 // A timer still running from before a reload carries on.
 iceTick(false);
 iceKeepTicking();
+
+// ---- Body map ----
+// `region` is the part tapped last, or null.
+var bodyMap = {side: 'front', region: null};
+
+function pickInjuryById(id) {
+  var injury = findInjury(id);
+  pickCategory(CATEGORIES.filter(function (category) { return category.injuries.indexOf(injury) >= 0; })[0]);
+  pickInjury(injury);
+}
+
+function renderBodyMap() {
+  ['bodyMapTitle', 'bodyMapIntro', 'bodyFront', 'bodyBack', 'bodyMapAll'].forEach(function (key) { $(key).textContent = t(key); });
+  $('bodyFront').setAttribute('aria-pressed', bodyMap.side === 'front');
+  $('bodyBack').setAttribute('aria-pressed', bodyMap.side === 'back');
+  var svg = svgElement('svg', {viewBox: '0 0 200 430', class: 'body-figure', role: 'group', 'aria-labelledby': 'bodyMapTitle'});
+  BODY_SHAPES.forEach(function (shape) {
+    var region = shape[bodyMap.side];
+    var group = svgElement('g', {class: region ? 'body-part' : 'body-base'});
+    shape.at.forEach(function (attributes) {
+      group.appendChild(svgElement(shape.tag, Object.assign({class: 'shape'}, attributes)));
+      // A wider invisible edge makes small parts easier to hit with a finger.
+      if (region) group.appendChild(svgElement(shape.tag, Object.assign({class: 'hit'}, attributes)));
+    });
+    if (region) {
+      group.setAttribute('role', 'button');
+      group.setAttribute('tabindex', '0');
+      group.setAttribute('aria-label', L(BODY_REGIONS[region].name));
+      group.setAttribute('aria-pressed', bodyMap.region === region);
+      group.dataset.region = region;
+      var tip = svgElement('title', {});
+      tip.textContent = L(BODY_REGIONS[region].name);
+      group.appendChild(tip);
+    }
+    svg.appendChild(group);
+  });
+  var box = $('bodyFigure');
+  box.innerHTML = '';
+  box.appendChild(svg);
+
+  var chosen = bodyMap.region && BODY_REGIONS[bodyMap.region];
+  $('bodyChoice').hidden = !chosen;
+  if (!chosen) return;
+  $('bodyChoiceTitle').textContent = t('bodyMapCommon').replace('{0}', L(chosen.name));
+  var list = $('bodyInjuries');
+  list.innerHTML = '';
+  chosen.injuries.forEach(function (id) {
+    list.appendChild(choiceButton(findInjury(id), false, function () { pickInjuryById(id); }));
+  });
+}
+
+// Tapping a part shows its injuries and fills in "where does it hurt" for
+// getting ready to see a doctor.
+function chooseBodyRegion(region) {
+  bodyMap.region = region;
+  dv.answers.part = BODY_REGIONS[region].part;
+  dvSave();
+  renderDoctorVisit();
+  renderBodyMap();
+  var again = $('bodyFigure').querySelector('[data-region="' + region + '"]');
+  if (again) again.focus({preventScroll: true});
+  // On a phone the list is under the tall figure, so bring it into sight;
+  // on a wide screen it sits beside the figure already.
+  if (!window.matchMedia('(min-width: 700px)').matches) $('bodyChoice').scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+
+$('bodyFigure').addEventListener('click', function (e) {
+  var part = e.target.closest('[data-region]');
+  if (part) chooseBodyRegion(part.dataset.region);
+});
+
+$('bodyFigure').addEventListener('keydown', function (e) {
+  var part = e.target.closest('[data-region]');
+  if (part && (e.key === 'Enter' || e.key === ' ')) {
+    e.preventDefault();
+    chooseBodyRegion(part.dataset.region);
+  }
+});
+
+[['bodyFront', 'front'], ['bodyBack', 'back']].forEach(function (pair) {
+  $(pair[0]).addEventListener('click', function () {
+    bodyMap.side = pair[1];
+    // A part seen only from the other side is no longer chosen.
+    if (bodyRegionsOn(pair[1]).indexOf(bodyMap.region) < 0) bodyMap.region = null;
+    renderBodyMap();
+  });
+});
+
+$('bodyMapAll').addEventListener('click', function () {
+  $('pickCard').scrollIntoView({behavior: 'smooth', block: 'start'});
+});
 
 // ---- Return to sport check ----
 // Answers are kept while the page is open, so switching language keeps them.
