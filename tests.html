@@ -29,6 +29,7 @@ body{margin:0;padding:16px;background:#fff;color:#1d2330;font:15px/1.5 -apple-sy
 <script src="report.js"></script>
 <script src="backup.js"></script>
 <script src="checkin.js"></script>
+<script src="ice-timer.js"></script>
 <script src="group-chat.js"></script>
 <script src="friends.js"></script>
 <script src="knowledge.js"></script>
@@ -588,6 +589,22 @@ test('backup: keeps training sessions and warm-up days, and older backups withou
   old.training = [{id: 'x', date: 'soon', minutes: 60, effort: 5, createdAt: 1}];
   equal(readBackup(JSON.stringify(old)), null);
 });
+test('ice timer: counts down from the end time, pauses, and finishing starts an hour of rest', function () {
+  var start = Date.UTC(2026, 10, 29, 6, 0);
+  var state = iceStart(iceEmpty(), 15, start);
+  equal(iceRunning(state), true);
+  equal(iceLeft(state, start + 60000), 14 * 60000);
+  var paused = icePause(state, start + 5 * 60000);
+  equal(iceLeft(paused, start + 9 * 60000), 10 * 60000);
+  var resumed = iceResume(paused, start + 9 * 60000);
+  equal(iceLeft(resumed, start + 19 * 60000), 0);
+  var done = iceFinish(resumed, start + 19 * 60000);
+  equal(iceRunning(done), false);
+  equal(iceNextTime(done, start + 20 * 60000), start + 79 * 60000);
+  equal(iceNextTime(done, start + 80 * 60000), null);
+  equal(iceCountOn(done, logDateString(new Date(start + 19 * 60000))), 1);
+  equal(iceNextTime(iceEmpty(), start), null);
+});
 test('return to sport: any "no" means not yet, with what to work on', function () {
   var answers = {walk: 'yes', swelling: 'yes', motion: 'yes', balance: 'no', hop: 'yes', cutting: 'yes'};
   var result = returnToSportResult('ankle', answers, '', '');
@@ -1074,8 +1091,9 @@ function testSpanishSwitch() {
         function shown(id) { var element = doc.getElementById(id); return !element.hidden && !element.classList.contains('section-off'); }
         function go(address) { doc.defaultView.location.hash = address; page.showView(); }
         var links = doc.querySelectorAll('#learnMenu a');
-        equal(links.length, 5 + page.KNOWLEDGE.length);
-        equal(links[4].getAttribute('href'), '#learn/weather');
+        equal(links.length, 6 + page.KNOWLEDGE.length);
+        equal(links[0].getAttribute('href'), '#learn/ice');
+        equal(links[5].getAttribute('href'), '#learn/weather');
         go('learn/weather');
         equal(shown('learnMenu') + ' ' + shown('weatherCard') + ' ' + shown('warmupCard') + ' ' + shown('learnBack'), 'false true false true');
         go('learn');
@@ -1089,6 +1107,7 @@ function testSpanishSwitch() {
         equal(shown('hospitalsMenu') + ' ' + shown('cityCard'), 'true false');
         equal(page.sectionAddressOf('log', doc.getElementById('backupTitle')), 'log/backup');
         equal(page.sectionAddressOf('comfort', doc.getElementById('chatTitle')), 'comfort/chat');
+        equal(page.sectionAddressOf('learn', doc.getElementById('iceCard')), 'learn/ice');
         equal(doc.getElementById('homeToday').getAttribute('href'), '#log/plan');
         go('');
       });

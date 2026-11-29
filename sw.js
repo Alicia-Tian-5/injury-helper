@@ -26,6 +26,7 @@ const PAGE_FILES = [
   'report.js',
   'backup.js',
   'checkin.js',
+  'ice-timer.js',
   'group-chat.js',
   'friends.js',
   'account.js',

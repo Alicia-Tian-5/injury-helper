@@ -295,6 +295,8 @@ h1 a{color:var(--acc)}
 [dir=rtl] .page-menu a::after{content:"‹"}
 .page-back{display:inline-block;margin:0 0 12px;padding:8px 0;font-weight:600;color:var(--acc);text-decoration:none}
 .section-off{display:none !important}
+.ice-go{display:inline-block;margin-top:8px;text-decoration:none}
+#iceCard .warmup-clock{margin-top:0}
 .checkin-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 6px}
 .checkin-stats div{background:var(--acc-soft);border-radius:6px;padding:12px;text-align:center}
 .checkin-stats strong{display:block;font-size:32px;font-weight:700;color:var(--acc);line-height:1.2}
@@ -660,7 +662,7 @@ h1 a{text-decoration:none}
 <div id="results" hidden>
   <section class="card level" id="levelCard"><h2 id="levelLabel"></h2><p id="levelSummary"></p></section>
   <div class="row-2">
-  <section class="card advice-now"><h2><span class="step-num">1</span><span id="firstAidTitle"></span></h2><ol class="steps" id="firstAid"></ol></section>
+  <section class="card advice-now"><h2><span class="step-num">1</span><span id="firstAidTitle"></span></h2><ol class="steps" id="firstAid"></ol><a class="secondary ice-go" href="#learn/ice" id="iceGo" hidden></a></section>
   <section class="card advice-where"><h2><span class="step-num">2</span><span id="whereTitle"></span></h2><ul class="points" id="where"></ul></section>
   </div>
   <section class="card advice-rehab"><h2><span class="step-num">3</span><span id="rehabTitle"></span></h2><p class="muted" id="rehabNote"></p><div id="rehab"></div>
@@ -816,6 +818,27 @@ h1 a{text-decoration:none}
   <p class="muted learn-intro" id="learnIntro"></p>
   <nav class="page-menu" id="learnMenu" aria-labelledby="learnTitle"></nav>
   <a class="page-back" href="#learn" id="learnBack" hidden></a>
+  <section class="card ice" id="iceCard">
+    <h2 id="iceTitle"></h2>
+    <p class="muted" id="iceIntro"></p>
+    <div id="iceSetup">
+      <fieldset><legend id="iceMinutesLabel"></legend><div class="options" id="iceMinutes"></div></fieldset>
+      <button type="button" class="primary" id="iceStartBtn"></button>
+    </div>
+    <div class="warmup-run" id="iceRun" aria-live="polite" hidden>
+      <p class="warmup-clock" id="iceClock"></p>
+      <p class="muted" id="icePausedText" hidden></p>
+      <div class="warmup-buttons">
+        <button type="button" class="primary" id="icePauseBtn"></button>
+        <button type="button" class="secondary" id="iceStopBtn"></button>
+      </div>
+    </div>
+    <p class="success" id="iceDone" role="status" hidden></p>
+    <p id="iceNext"></p>
+    <p class="muted" id="iceToday"></p>
+    <h3 id="iceSafetyTitle"></h3>
+    <ul class="points" id="iceSafety"></ul>
+  </section>
   <section class="card risk" id="riskCard">
     <h2 id="riskTitle"></h2>
     <p class="muted" id="riskIntro"></p>
@@ -1125,6 +1148,7 @@ h1 a{text-decoration:none}
 <script src="report.js"></script>
 <script src="backup.js"></script>
 <script src="checkin.js"></script>
+<script src="ice-timer.js"></script>
 <script src="group-chat.js"></script>
 <script src="friends.js"></script>
 <script src="account.js"></script>
@@ -1680,7 +1704,27 @@ var T = {
     checkinCelebrateOk: 'Great!',
     checkinNote: 'Points are only for badges. Planned rest days in your rehab plan do not break a streak. Saved on this device only.',
     menuCheckin: 'Points for every day you keep going, and badges',
-    homeStreak: '{0} days in a row 🔥'
+    homeStreak: '{0} days in a row 🔥',
+    iceTitle: 'Ice timer',
+    iceIntro: 'Ice a fresh sprain, strain or bruise to ease pain and swelling. Pick how long, then start.',
+    iceMinutesLabel: 'How long?',
+    iceMinutesOption: '{0} minutes',
+    iceStartBtn: 'Start icing',
+    icePause: 'Pause',
+    iceResume: 'Continue',
+    iceStopBtn: 'Stop now',
+    icePaused: 'Paused',
+    iceDone: 'Done: you can take the ice off.',
+    iceNext: 'Rest at least an hour: you can ice again after {0}.',
+    iceToday: 'Times iced today: {0}.',
+    iceSafetyTitle: 'Be careful',
+    iceTipTowel: 'Keep a thin towel between the ice and your skin.',
+    iceTipStop: 'Take the ice off at once if your skin turns white, goes numb or stings.',
+    iceTipHowOften: 'In the first 2–3 days you can ice several times a day.',
+    iceTipScreen: 'Keep the screen on while icing, or you may not hear the beep.',
+    iceGo: 'Ice timer',
+    menuIce: 'Count down each icing and see when you can ice again',
+    learnFirstAidTitle: 'First aid tools'
   },
   // Spanish: written by Claude, not yet checked by a Spanish speaker.
   es: {
@@ -2232,7 +2276,27 @@ var T = {
     checkinCelebrateOk: '¡Genial!',
     checkinNote: 'Los puntos solo sirven para insignias. Los días de descanso de tu plan no rompen la racha. Solo se guarda en este dispositivo.',
     menuCheckin: 'Puntos por cada día que sigues, e insignias',
-    homeStreak: '{0} días seguidos 🔥'
+    homeStreak: '{0} días seguidos 🔥',
+    iceTitle: 'Temporizador de hielo',
+    iceIntro: 'Pon hielo en un esguince, distensión o golpe reciente para aliviar el dolor y la hinchazón. Elige cuánto tiempo y empieza.',
+    iceMinutesLabel: '¿Cuánto tiempo?',
+    iceMinutesOption: '{0} minutos',
+    iceStartBtn: 'Empezar con el hielo',
+    icePause: 'Pausa',
+    iceResume: 'Seguir',
+    iceStopBtn: 'Parar ya',
+    icePaused: 'En pausa',
+    iceDone: 'Listo: ya puedes quitar el hielo.',
+    iceNext: 'Descansa al menos una hora: puedes volver a ponerlo después de las {0}.',
+    iceToday: 'Veces con hielo hoy: {0}.',
+    iceSafetyTitle: 'Ten cuidado',
+    iceTipTowel: 'Pon una toalla fina entre el hielo y la piel.',
+    iceTipStop: 'Quita el hielo enseguida si la piel se pone blanca, se duerme o pica.',
+    iceTipHowOften: 'En los primeros 2–3 días puedes ponerlo varias veces al día.',
+    iceTipScreen: 'Mantén la pantalla encendida mientras pones hielo, o puede que no oigas el pitido.',
+    iceGo: 'Temporizador de hielo',
+    menuIce: 'Cuenta atrás para cada vez y cuándo puedes repetir',
+    learnFirstAidTitle: 'Herramientas de primeros auxilios'
   },
   // French: written by Claude, not yet checked by a French speaker.
   fr: {
@@ -2784,7 +2848,27 @@ var T = {
     checkinCelebrateOk: 'Super !',
     checkinNote: 'Les points servent seulement aux badges. Les jours de repos prévus dans ton plan ne cassent pas la série. Enregistré sur cet appareil seulement.',
     menuCheckin: 'Des points pour chaque jour où tu continues, et des badges',
-    homeStreak: '{0} jours d’affilée 🔥'
+    homeStreak: '{0} jours d’affilée 🔥',
+    iceTitle: 'Minuteur de glace',
+    iceIntro: 'Mets de la glace sur une entorse, une élongation ou un coup récent pour calmer la douleur et le gonflement. Choisis la durée, puis lance.',
+    iceMinutesLabel: 'Combien de temps ?',
+    iceMinutesOption: '{0} minutes',
+    iceStartBtn: 'Commencer la glace',
+    icePause: 'Pause',
+    iceResume: 'Reprendre',
+    iceStopBtn: 'Arrêter',
+    icePaused: 'En pause',
+    iceDone: 'C’est terminé : tu peux enlever la glace.',
+    iceNext: 'Repose-toi au moins une heure : tu pourras remettre de la glace après {0}.',
+    iceToday: 'Glace posée {0} fois aujourd’hui.',
+    iceSafetyTitle: 'Attention',
+    iceTipTowel: 'Garde une serviette fine entre la glace et la peau.',
+    iceTipStop: 'Enlève la glace tout de suite si la peau blanchit, s’engourdit ou pique.',
+    iceTipHowOften: 'Les 2–3 premiers jours, tu peux mettre de la glace plusieurs fois par jour.',
+    iceTipScreen: 'Garde l’écran allumé pendant la glace, sinon tu risques de ne pas entendre le bip.',
+    iceGo: 'Minuteur de glace',
+    menuIce: 'Un compte à rebours à chaque fois, et quand recommencer',
+    learnFirstAidTitle: 'Outils de premiers secours'
   },
   // Russian: written by Claude, not yet checked by a Russian speaker.
   ru: {
@@ -3336,7 +3420,27 @@ var T = {
     checkinCelebrateOk: 'Отлично!',
     checkinNote: 'Очки нужны только для значков. Дни отдыха из плана реабилитации не прерывают серию. Хранится только на этом устройстве.',
     menuCheckin: 'Очки за каждый день, когда ты не сдаёшься, и значки',
-    homeStreak: '{0} дн. подряд 🔥'
+    homeStreak: '{0} дн. подряд 🔥',
+    iceTitle: 'Таймер для льда',
+    iceIntro: 'Прикладывай лёд к свежему растяжению, ушибу или растяжению мышцы, чтобы уменьшить боль и отёк. Выбери время и начни.',
+    iceMinutesLabel: 'Сколько времени?',
+    iceMinutesOption: '{0} минут',
+    iceStartBtn: 'Начать',
+    icePause: 'Пауза',
+    iceResume: 'Продолжить',
+    iceStopBtn: 'Закончить',
+    icePaused: 'Пауза',
+    iceDone: 'Готово: можно убрать лёд.',
+    iceNext: 'Отдохни хотя бы час: снова можно после {0}.',
+    iceToday: 'Сегодня лёд прикладывался {0} раз.',
+    iceSafetyTitle: 'Осторожно',
+    iceTipTowel: 'Держи тонкое полотенце между льдом и кожей.',
+    iceTipStop: 'Сразу убери лёд, если кожа побелела, онемела или жжёт.',
+    iceTipHowOften: 'В первые 2–3 дня можно прикладывать лёд несколько раз в день.',
+    iceTipScreen: 'Не выключай экран, пока держишь лёд, иначе можешь не услышать сигнал.',
+    iceGo: 'Таймер для льда',
+    menuIce: 'Обратный отсчёт и когда можно повторить',
+    learnFirstAidTitle: 'Первая помощь'
   },
   // Arabic: written by Claude, not yet checked by an Arabic speaker. The page
   // reads right to left in Arabic (see isRightToLeft).
@@ -3889,7 +3993,27 @@ var T = {
     checkinCelebrateOk: 'رائع!',
     checkinNote: 'النقاط للشارات فقط. أيام الراحة المخطط لها في خطة التأهيل لا تقطع السلسلة. تُحفظ على هذا الجهاز فقط.',
     menuCheckin: 'نقاط لكل يوم تواصل فيه، وشارات',
-    homeStreak: '{0} أيام متتالية 🔥'
+    homeStreak: '{0} أيام متتالية 🔥',
+    iceTitle: 'مؤقت الثلج',
+    iceIntro: 'ضع الثلج على التواء أو شد أو كدمة حديثة لتخفيف الألم والتورم. اختر المدة ثم ابدأ.',
+    iceMinutesLabel: 'كم من الوقت؟',
+    iceMinutesOption: '{0} دقيقة',
+    iceStartBtn: 'ابدأ وضع الثلج',
+    icePause: 'إيقاف مؤقت',
+    iceResume: 'متابعة',
+    iceStopBtn: 'أنهِ الآن',
+    icePaused: 'متوقف مؤقتًا',
+    iceDone: 'انتهى: يمكنك إزالة الثلج.',
+    iceNext: 'استرح ساعة على الأقل: يمكنك وضع الثلج مجددًا بعد {0}.',
+    iceToday: 'عدد مرات وضع الثلج اليوم: {0}.',
+    iceSafetyTitle: 'انتبه',
+    iceTipTowel: 'ضع منشفة رقيقة بين الثلج والجلد.',
+    iceTipStop: 'أزل الثلج فورًا إذا ابيضّ الجلد أو خدر أو شعرت بلسع.',
+    iceTipHowOften: 'في أول 2–3 أيام يمكنك وضع الثلج عدة مرات يوميًا.',
+    iceTipScreen: 'أبقِ الشاشة مضاءة أثناء وضع الثلج، وإلا قد لا تسمع الصفارة.',
+    iceGo: 'مؤقت الثلج',
+    menuIce: 'عدّ تنازلي لكل مرة، ومتى يمكنك التكرار',
+    learnFirstAidTitle: 'أدوات الإسعاف الأولي'
   },
   zh: {
     title: '运动损伤急救助手',
@@ -4439,7 +4563,27 @@ var T = {
     checkinCelebrateOk: '太好了',
     checkinNote: '积分只用来换徽章。康复计划里本来安排的休息日不会打断连续打卡。只保存在这台设备上。',
     menuCheckin: '每天坚持就加分，攒分换徽章',
-    homeStreak: '已连续打卡 {0} 天 🔥'
+    homeStreak: '已连续打卡 {0} 天 🔥',
+    iceTitle: '冰敷计时器',
+    iceIntro: '刚扭伤、拉伤或撞伤时冰敷，可以减轻疼痛和肿胀。选好时间就可以开始。',
+    iceMinutesLabel: '敷多久？',
+    iceMinutesOption: '{0} 分钟',
+    iceStartBtn: '开始冰敷',
+    icePause: '暂停',
+    iceResume: '继续',
+    iceStopBtn: '提前结束',
+    icePaused: '已暂停',
+    iceDone: '好了，可以拿开了。',
+    iceNext: '至少休息 1 小时，{0} 以后可以再敷。',
+    iceToday: '今天已经冰敷 {0} 次。',
+    iceSafetyTitle: '注意',
+    iceTipTowel: '冰和皮肤之间隔一层薄毛巾。',
+    iceTipStop: '皮肤发白、发麻或者刺痛，就马上拿开。',
+    iceTipHowOften: '受伤后头两三天，每天可以敷几次。',
+    iceTipScreen: '冰敷时保持屏幕亮着，不然可能听不到提示音。',
+    iceGo: '冰敷计时器',
+    menuIce: '每次冰敷倒计时，告诉你什么时候能再敷',
+    learnFirstAidTitle: '急救工具'
   }
 };
 
@@ -5662,6 +5806,8 @@ function renderResults() {
   $('levelLabel').textContent = L(level.label);
   $('levelSummary').textContent = L(level.summary);
   fillList('firstAid', advice.firstAid);
+  $('iceGo').hidden = ICE_INJURIES.indexOf(currentInjury.id) < 0;
+  $('iceGo').textContent = t('iceGo');
   fillList('where', advice.where);
   $('rehabNote').textContent = L(advice.rehabNote);
   var rehab = $('rehab');
@@ -5797,6 +5943,7 @@ function renderAll() {
   renderTour();
   renderSearch();
   renderCheckin();
+  renderIce();
   renderPageMenus();
   updateHeaderHeight();
   renderGroupChat();
@@ -5908,17 +6055,28 @@ $('riskForm').addEventListener('submit', function (event) {
 var warmup = {sport: '', timer: null, interval: null, audio: null};
 
 // A short beep when a move ends, plus a buzz on phones that support it.
-function warmupBeep() {
+// Sound may only start after a tap, so each timer makes its audio on its
+// start button. `audio` may be null when the browser has none.
+function makeAudio() {
+  var AudioType = window.AudioContext || window.webkitAudioContext;
+  return AudioType ? new AudioType() : null;
+}
+
+function beep(audio) {
   if (navigator.vibrate) navigator.vibrate(200);
-  if (!warmup.audio) return;
-  var osc = warmup.audio.createOscillator();
-  var gain = warmup.audio.createGain();
+  if (!audio) return;
+  var osc = audio.createOscillator();
+  var gain = audio.createGain();
   osc.frequency.value = 880;
   gain.gain.value = 0.2;
   osc.connect(gain);
-  gain.connect(warmup.audio.destination);
+  gain.connect(audio.destination);
   osc.start();
-  osc.stop(warmup.audio.currentTime + 0.25);
+  osc.stop(audio.currentTime + 0.25);
+}
+
+function warmupBeep() {
+  beep(warmup.audio);
 }
 
 function warmupStopTimer() {
@@ -5986,9 +6144,7 @@ $('warmupSport').addEventListener('change', function () {
 });
 
 $('warmupStart').addEventListener('click', function () {
-  // Sound may only start after a tap, so the audio is set up here.
-  var AudioType = window.AudioContext || window.webkitAudioContext;
-  if (!warmup.audio && AudioType) warmup.audio = new AudioType();
+  if (!warmup.audio) warmup.audio = makeAudio();
   warmup.timer = warmupStart(warmup.sport);
   warmupStopTimer();
   warmup.interval = setInterval(function () { warmupSetTimer(warmupTick(warmup.timer)); }, 1000);
@@ -6790,6 +6946,8 @@ var PAGE_SECTIONS = {
     // A knowledge part is described by its first few topics.
     var separator = lang === 'zh' ? '、' : lang === 'ar' ? '، ' : ', ';
     return [
+      {title: t('learnFirstAidTitle'), items: [
+        sectionItem('ice', ['iceCard'], 'iceTitle', 'menuIce')]},
       {title: t('learnToolsTitle'), items: [
         sectionItem('risk', ['riskCard'], 'riskTitle', 'learnMenuRisk'),
         sectionItem('warmup', ['warmupCard'], 'warmupTitle', 'learnMenuWarmup'),
@@ -6989,6 +7147,108 @@ $('checkinCelebrateOk').addEventListener('click', function () {
   writeSetting(CHECKIN_SEEN_KEY, checkin.seen);
   renderCheckin();
 });
+
+// ---- Ice timer ----
+// `justDone` shows "you can take it off" until the next start.
+var ice = {state: loadIce(), interval: null, audio: null, justDone: false};
+
+function iceSet(state) {
+  ice.state = state;
+  saveIce(state);
+}
+
+function iceClockText(ms) {
+  return warmupClock(Math.ceil(ms / 1000));
+}
+
+function iceTimeText(ms) {
+  return new Date(ms).toLocaleTimeString(lang === 'zh' ? 'zh-CN' : lang, {hour: '2-digit', minute: '2-digit'});
+}
+
+// Checks the time, finishes the session when it has run out, and redraws.
+// A session that ran out while the page was closed finishes without a beep,
+// and says "take it off" only if that was in the last few minutes.
+var ICE_DONE_SHOWN_MS = 10 * MINUTE;
+
+function iceTick(withSound) {
+  var state = ice.state;
+  var now = Date.now();
+  if (state.endsAt !== null && iceLeft(state, now) === 0) {
+    iceSet(iceFinish(state, state.endsAt));
+    ice.justDone = now - state.endsAt < ICE_DONE_SHOWN_MS;
+    if (withSound) beep(ice.audio);
+  }
+  if (ice.state.endsAt === null) {
+    clearInterval(ice.interval);
+    ice.interval = null;
+  }
+  renderIce();
+}
+
+function iceKeepTicking() {
+  if (!ice.interval && ice.state.endsAt !== null) ice.interval = setInterval(function () { iceTick(true); }, 500);
+}
+
+function renderIce() {
+  ['iceTitle', 'iceIntro', 'iceMinutesLabel', 'iceStartBtn', 'iceStopBtn', 'iceSafetyTitle'].forEach(function (key) { $(key).textContent = t(key); });
+  var state = ice.state;
+  var now = Date.now();
+  var running = iceRunning(state);
+  $('iceSetup').hidden = running;
+  $('iceRun').hidden = !running;
+  var choices = $('iceMinutes');
+  choices.innerHTML = '';
+  ICE_MINUTES.forEach(function (minutes) {
+    var label = choices.appendChild(document.createElement('label'));
+    var input = label.appendChild(document.createElement('input'));
+    input.type = 'radio';
+    input.name = 'ice-minutes';
+    input.checked = state.minutes === minutes;
+    input.addEventListener('change', function () { iceSet(Object.assign({}, ice.state, {minutes: minutes})); });
+    label.appendChild(document.createTextNode(t('iceMinutesOption').replace('{0}', minutes)));
+  });
+  $('iceClock').textContent = iceClockText(iceLeft(state, now));
+  $('iceClock').classList.toggle('paused', state.pausedLeft !== null);
+  $('icePausedText').hidden = state.pausedLeft === null;
+  $('icePausedText').textContent = t('icePaused');
+  $('icePauseBtn').textContent = t(state.pausedLeft !== null ? 'iceResume' : 'icePause');
+  $('iceDone').hidden = !ice.justDone || running;
+  $('iceDone').textContent = t('iceDone');
+  var next = running ? null : iceNextTime(state, now);
+  $('iceNext').hidden = !next;
+  $('iceNext').textContent = next ? t('iceNext').replace('{0}', iceTimeText(next)) : '';
+  var count = iceCountOn(state, logDateString(new Date(now)));
+  $('iceToday').hidden = count === 0;
+  $('iceToday').textContent = t('iceToday').replace('{0}', count);
+  var safety = $('iceSafety');
+  safety.innerHTML = '';
+  ['iceTipTowel', 'iceTipStop', 'iceTipHowOften', 'iceTipScreen'].forEach(function (key) { safety.appendChild(document.createElement('li')).textContent = t(key); });
+}
+
+$('iceStartBtn').addEventListener('click', function () {
+  if (!ice.audio) ice.audio = makeAudio();
+  ice.justDone = false;
+  iceSet(iceStart(ice.state, ice.state.minutes, Date.now()));
+  iceKeepTicking();
+  renderIce();
+});
+
+$('icePauseBtn').addEventListener('click', function () {
+  var now = Date.now();
+  iceSet(ice.state.pausedLeft !== null ? iceResume(ice.state, now) : icePause(ice.state, now));
+  iceKeepTicking();
+  iceTick(false);
+});
+
+$('iceStopBtn').addEventListener('click', function () {
+  iceSet(iceFinish(ice.state, Date.now()));
+  ice.justDone = true;
+  iceTick(false);
+});
+
+// A timer still running from before a reload carries on.
+iceTick(false);
+iceKeepTicking();
 
 // ---- Return to sport check ----
 // Answers are kept while the page is open, so switching language keeps them.

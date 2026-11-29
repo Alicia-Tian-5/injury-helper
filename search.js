@@ -41,6 +41,8 @@ var SEARCH_FEATURES = [
     words: ['回场', '复出', '重返', '能打球', '能不能运动', '单腿跳', 'return to sport', 'play again', 'back to sport', 'hop test']},
   {id: 'backup', view: 'log', anchor: 'backupCard', titleKey: 'backupTitle', textKey: 'backupIntro',
     words: ['备份', '恢复', '换手机', '导出', 'backup', 'restore', 'export', 'new phone']},
+  {id: 'ice', view: 'learn', anchor: 'iceCard', titleKey: 'iceTitle', textKey: 'iceIntro',
+    words: ['冰敷', '冰袋', '敷冰', '消肿', 'ice', 'icing', 'ice pack', 'cold pack', 'swelling', 'hielo', 'glace', 'лёд', 'ثلج']},
   {id: 'risk', view: 'learn', anchor: 'riskCard', titleKey: 'riskTitle', textKey: 'riskIntro',
     words: ['预防', '容易伤', '风险', '膝盖受伤', '脚踝受伤', 'risk', 'prevent', 'prevention']},
   {id: 'warmup', view: 'learn', anchor: 'warmupCard', titleKey: 'warmupTitle', textKey: 'warmupIntro',
