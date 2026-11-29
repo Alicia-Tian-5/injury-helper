@@ -665,6 +665,21 @@ test('display: "like my device" follows the system, light and dark are fixed', f
   equal(resolvedTheme('light', true), 'light');
   equal(resolvedTheme('dark', false), 'dark');
 });
+test('trying without an account: only on a device nobody has signed in on', function () {
+  var owner = {uid: 'abc', email: 'a@example.com'};
+  equal(accessState('signedOut', true, null), 'guest');
+  equal(accessState('loading', true, null), 'guest');
+  equal(accessState('error', true, null), 'guest');
+  // Someone signed in here before: a borrowed phone stays locked.
+  equal(accessState('signedOut', true, owner), 'signedOut');
+  equal(accessState('otherAccount', true, owner), 'otherAccount');
+  // Not chosen: the sign-in form as before.
+  equal(accessState('signedOut', false, null), 'signedOut');
+  // Signing in wins over trying.
+  equal(accessState('signedIn', true, null), 'signedIn');
+  equal(canSeePrivate('guest') && canSeePrivate('signedIn'), true);
+  equal(canSeePrivate('signedOut') || canSeePrivate('unverified') || canSeePrivate('otherAccount'), false);
+});
 test('return to sport: any "no" means not yet, with what to work on', function () {
   var answers = {walk: 'yes', swelling: 'yes', motion: 'yes', balance: 'no', hop: 'yes', cutting: 'yes'};
   var result = returnToSportResult('ankle', answers, '', '');
@@ -1273,6 +1288,9 @@ function testAccountLock() {
     frame.onload = function () {
       var page = frame.contentWindow;
       var doc = frame.contentDocument;
+      // A sign-in older than 7 days makes the page sign out. In this frame that
+      // would sign out the real account in this browser, so it does nothing.
+      if (page.accountStore) page.accountStore.signOut = function () { return Promise.resolve(); };
       function open(view) {
         page.location.hash = view;
         page.showView();

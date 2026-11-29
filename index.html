@@ -169,6 +169,13 @@ ol.steps li,ul.points li{margin-bottom:6px}
 .account-lock .actions{justify-content:flex-start;margin-top:12px}
 .account-bar{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:4px 8px;margin:0 0 8px;font-size:15px;color:var(--muted)}
 .account-bar .link-btn{margin:0}
+.account-guest{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+.account-guest .secondary{width:100%;min-height:48px}
+.account-guest p{margin:8px 0 0;font-size:14px}
+/* Trying without an account: group chat and friends show only why they need one. */
+.needs-account>:not(h2):not(.guest-note){display:none !important}
+.guest-note{background:var(--acc-soft);border-radius:6px;padding:12px 14px}
+.guest-note p{margin:0 0 10px}
 .log-entry img{display:block;max-width:100%;max-height:360px;object-fit:contain;border-radius:4px;margin:6px 0 8px}
 .log-entry .secondary{padding:6px 14px;font-size:15px}
 #subPick{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
@@ -644,6 +651,10 @@ h1 a{text-decoration:none}
     <p class="success" id="accountDone" role="status" hidden></p>
     <button type="button" class="link-btn" id="accountForgot"></button>
   </form>
+  <div class="account-guest" id="accountGuest" hidden>
+    <button type="button" class="secondary" id="accountGuestBtn"></button>
+    <p class="muted" id="accountGuestNote"></p>
+  </div>
   <div id="accountWait" hidden>
     <p id="accountWaitText"></p>
     <div class="actions">
@@ -792,6 +803,7 @@ h1 a{text-decoration:none}
   </section>
   <section class="card group-chat" id="groupCard">
     <h2 id="groupTitle"></h2>
+    <div class="guest-note" hidden><p></p><button type="button" class="secondary" data-guest-sign-in></button></div>
     <p class="muted" id="groupIntro"></p>
     <label class="field"><span id="groupRoomLabel"></span><select id="groupRoom"></select></label>
     <form class="group-name" id="groupNameForm" novalidate>
@@ -812,6 +824,7 @@ h1 a{text-decoration:none}
   </section>
   <section class="card friends" id="friendsCard">
     <h2 id="friendsTitle"></h2>
+    <div class="guest-note" hidden><p></p><button type="button" class="secondary" data-guest-sign-in></button></div>
     <div id="friendsHome">
       <p class="muted" id="friendsIntro"></p>
       <div class="friend-requests" id="friendRequests" hidden>
@@ -1857,7 +1870,11 @@ var T = {
     featLearn: 'Sports health',
     featLearnText: 'An ice timer, warm-ups, a training log and tips to stay injury-free.',
     searchMoodTitle: 'Mood log',
-    searchMoodText: 'Pick a face when you write a record; see it next to your pain.'
+    searchMoodText: 'Pick a face when you write a record; see it next to your pain.',
+    accountGuestBtn: 'Try it first without signing in',
+    accountGuestNote: 'Records stay only on this device, and anyone using it can see them.',
+    accountGuestWho: 'Trying without an account',
+    accountGuestGroup: 'Group chat and friends need an account, because others see your nickname.'
   },
   // Spanish: written by Claude, not yet checked by a Spanish speaker.
   es: {
@@ -2460,7 +2477,11 @@ var T = {
     featLearn: 'Salud deportiva',
     featLearnText: 'Temporizador de hielo, calentamientos, registro de entrenamiento y consejos para no lesionarte.',
     searchMoodTitle: 'Registro de ánimo',
-    searchMoodText: 'Elige una cara al escribir un registro y míralo junto a tu dolor.'
+    searchMoodText: 'Elige una cara al escribir un registro y míralo junto a tu dolor.',
+    accountGuestBtn: 'Probar primero sin iniciar sesión',
+    accountGuestNote: 'Los registros se quedan solo en este dispositivo, y cualquiera que lo use puede verlos.',
+    accountGuestWho: 'Probando sin cuenta',
+    accountGuestGroup: 'El chat de grupo y los amigos necesitan una cuenta, porque otros ven tu apodo.'
   },
   // French: written by Claude, not yet checked by a French speaker.
   fr: {
@@ -3063,7 +3084,11 @@ var T = {
     featLearn: 'Santé sportive',
     featLearnText: 'Minuteur de glace, échauffements, carnet d’entraînement et conseils pour éviter les blessures.',
     searchMoodTitle: 'Suivi du moral',
-    searchMoodText: 'Choisis un visage en écrivant ta note, et vois-le à côté de ta douleur.'
+    searchMoodText: 'Choisis un visage en écrivant ta note, et vois-le à côté de ta douleur.',
+    accountGuestBtn: 'Essayer d’abord sans se connecter',
+    accountGuestNote: 'Les notes restent seulement sur cet appareil, et toute personne qui l’utilise peut les voir.',
+    accountGuestWho: 'Essai sans compte',
+    accountGuestGroup: 'Le chat de groupe et les amis demandent un compte, car les autres voient ton pseudo.'
   },
   // Russian: written by Claude, not yet checked by a Russian speaker.
   ru: {
@@ -3666,7 +3691,11 @@ var T = {
     featLearn: 'Спорт и здоровье',
     featLearnText: 'Таймер для льда, разминки, дневник тренировок и советы, как не травмироваться.',
     searchMoodTitle: 'Настроение',
-    searchMoodText: 'Выбери лицо, когда пишешь запись, и смотри его рядом с болью.'
+    searchMoodText: 'Выбери лицо, когда пишешь запись, и смотри его рядом с болью.',
+    accountGuestBtn: 'Сначала попробовать без входа',
+    accountGuestNote: 'Записи хранятся только на этом устройстве, и их может увидеть любой, кто им пользуется.',
+    accountGuestWho: 'Пробный режим без входа',
+    accountGuestGroup: 'Для группового чата и друзей нужен аккаунт, потому что другие видят твой ник.'
   },
   // Arabic: written by Claude, not yet checked by an Arabic speaker. The page
   // reads right to left in Arabic (see isRightToLeft).
@@ -4270,7 +4299,11 @@ var T = {
     featLearn: 'الرياضة والصحة',
     featLearnText: 'مؤقت الثلج والإحماء وسجل التدريب ونصائح لتجنب الإصابة.',
     searchMoodTitle: 'سجل المزاج',
-    searchMoodText: 'اختر وجهًا عند كتابة السجل، وشاهده بجانب الألم.'
+    searchMoodText: 'اختر وجهًا عند كتابة السجل، وشاهده بجانب الألم.',
+    accountGuestBtn: 'جرّب أولًا دون تسجيل الدخول',
+    accountGuestNote: 'تبقى السجلات على هذا الجهاز فقط، ويمكن لأي شخص يستخدمه رؤيتها.',
+    accountGuestWho: 'تجربة دون حساب',
+    accountGuestGroup: 'الدردشة الجماعية والأصدقاء تحتاج إلى حساب، لأن الآخرين يرون اسمك المستعار.'
   },
   zh: {
     title: '运动损伤急救助手',
@@ -4871,7 +4904,11 @@ var T = {
     featLearn: '运动健康知识',
     featLearnText: '冰敷计时器、跟着热身、训练记录，还有怎么少受伤。',
     searchMoodTitle: '心情记录',
-    searchMoodText: '写记录时选一个表情，和疼痛画在同一张图上。'
+    searchMoodText: '写记录时选一个表情，和疼痛画在同一张图上。',
+    accountGuestBtn: '先不登录，直接试试',
+    accountGuestNote: '记录只存在这台设备上，用这台设备的人都能看到。',
+    accountGuestWho: '试用中（没有登录）',
+    accountGuestGroup: '群聊和好友需要登录，因为别人会看到你的昵称。'
   }
 };
 
@@ -5074,7 +5111,7 @@ function currentView() {
 
 function showView() {
   var view = currentView();
-  var locked = isLockedView(view) && currentAccountState() !== 'signedIn';
+  var locked = isLockedView(view) && !canSeePrivate(currentAccountState());
   VIEWS.forEach(function (name) { $('view-' + name).hidden = name !== view || locked; });
   $('accountLock').hidden = !locked;
   $('accountBar').hidden = !isLockedView(view) || locked;
@@ -8676,7 +8713,7 @@ function renderPlan() {
   $('calendarNone').hidden = !ready || active.length > 0;
   $('calendarDone').hidden = !plan.calendarDone;
 
-  $('homeToday').hidden = due.length === 0 || currentAccountState() !== 'signedIn';
+  $('homeToday').hidden = due.length === 0 || !canSeePrivate(currentAccountState());
   if (due.length > 0) {
     $('homeToday').innerHTML = '<strong></strong> <span class="muted"></span>';
     $('homeToday').querySelector('strong').textContent = doneCount === due.length
@@ -8952,8 +8989,9 @@ document.querySelectorAll('#langList button').forEach(function (b) {
 // Firebase checks the email and password; the rules are in account.js.
 
 function currentAccountState() {
-  if (account.status !== 'ready') return account.status;
-  return accountState(account.user, accountOwner.get(), new Date());
+  var owner = accountOwner.get();
+  var state = account.status !== 'ready' ? account.status : accountState(account.user, owner, new Date());
+  return accessState(state, accountGuest.get(), owner);
 }
 
 var ACCOUNT_PROBLEM_TEXT = {
@@ -8980,7 +9018,11 @@ function renderAccount() {
     account.expired = true;
     accountStore.signOut().catch(function () { account.signingOut = false; });
   }
-  if (state === 'signedIn' && !accountOwner.get()) accountOwner.set(account.user);
+  // Signing in ends trying as a guest; what was written stays on the device.
+  if (state === 'signedIn' && !accountOwner.get()) {
+    accountOwner.set(account.user);
+    accountGuest.set(false);
+  }
 
   var asking = state === 'signedOut' || state === 'expired';
   var waiting = state === 'unverified' || state === 'otherAccount';
@@ -9030,7 +9072,20 @@ function renderAccount() {
   showMessage('accountWaitDone', waiting ? account.done : null);
 
   if (state === 'signedIn') $('accountWho').textContent = t('accountWho').replace('{0}', account.user.email);
-  $('accountSignOut').textContent = t('accountSignOut');
+  if (state === 'guest') $('accountWho').textContent = t('accountGuestWho');
+  $('accountSignOut').textContent = t(state === 'guest' ? 'accountSignIn' : 'accountSignOut');
+
+  // Only a device nobody has signed in on can be tried without an account.
+  $('accountGuest').hidden = !asking || !!accountOwner.get();
+  $('accountGuestBtn').textContent = t('accountGuestBtn');
+  $('accountGuestNote').textContent = t('accountGuestNote');
+  ['groupCard', 'friendsCard'].forEach(function (id) {
+    $(id).classList.toggle('needs-account', state === 'guest');
+    var note = $(id).querySelector('.guest-note');
+    note.hidden = state !== 'guest';
+    note.querySelector('p').textContent = t('accountGuestGroup');
+    note.querySelector('button').textContent = t('accountSignIn');
+  });
 }
 
 // Redraws everything that depends on being signed in.
@@ -9133,7 +9188,24 @@ function signOutOfAccount() {
   accountAction(function () { return accountStore.signOut(); }, null);
 }
 $('accountOtherBtn').addEventListener('click', signOutOfAccount);
-$('accountSignOut').addEventListener('click', signOutOfAccount);
+// The same link signs out, or, while trying as a guest, opens the sign-in.
+$('accountSignOut').addEventListener('click', function () {
+  if (currentAccountState() === 'guest') stopTryingAsGuest();
+  else signOutOfAccount();
+});
+
+$('accountGuestBtn').addEventListener('click', function () {
+  accountGuest.set(true);
+  accountChanged();
+});
+
+function stopTryingAsGuest() {
+  accountGuest.set(false);
+  account.mode = 'signIn';
+  accountChanged();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('[data-guest-sign-in]').forEach(function (button) { button.addEventListener('click', stopTryingAsGuest); });
 
 // A page left open for days also locks once the sign-in is 7 days old.
 document.addEventListener('visibilitychange', function () {

@@ -88,3 +88,36 @@ var accountOwner = {
     catch (e) { /* storage blocked: the owner is asked again next time */ }
   }
 };
+
+// ---- Trying without signing in ----
+// On a device where nobody has ever signed in, the private sections can be
+// tried without an account: the records stay on the device anyway. Once
+// someone has signed in here, the device has an owner and only signing in
+// opens them, so a borrowed phone still keeps its owner's records private.
+var ACCOUNT_GUEST_KEY = 'injury-helper-guest';
+
+// `state` is accountState's answer, or 'loading' / 'error' while Firebase is
+// not ready. A guest needs no Firebase at all.
+function accessState(state, guest, owner) {
+  var noAccount = state === 'signedOut' || state === 'loading' || state === 'error';
+  return guest && !owner && noAccount ? 'guest' : state;
+}
+
+// Whether the recovery log and comfort open (group chat and friends still
+// need an account, since others see who is talking).
+function canSeePrivate(state) {
+  return state === 'signedIn' || state === 'guest';
+}
+
+var accountGuest = {
+  get: function () {
+    try { return localStorage.getItem(ACCOUNT_GUEST_KEY) === 'yes'; }
+    catch (e) { return false; }
+  },
+  set: function (on) {
+    try {
+      if (on) localStorage.setItem(ACCOUNT_GUEST_KEY, 'yes');
+      else localStorage.removeItem(ACCOUNT_GUEST_KEY);
+    } catch (e) { /* storage blocked: asked again next time */ }
+  }
+};
