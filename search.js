@@ -1,9 +1,10 @@
-// Site search: features, injuries, health topics and cities, matched by
-// name, description and everyday words ("崴脚" finds the ankle sprain).
+// Site search: features, injuries, rehab exercises, health topics and
+// cities, matched by name, description and everyday words ("崴脚" finds the
+// ankle sprain).
 // Feature names and descriptions come from the page texts (T in index.html),
 // so they stay the same as the cards they open. Uses INJURIES and CATEGORIES
 // from triage.js, KNOWLEDGE from knowledge.js and CITY_HOSPITALS from
-// city-hospitals.js.
+// city-hospitals.js, and REHAB_EXERCISES from rehab-moves.js.
 
 var SEARCH_MAX_RESULTS = 8;
 var SEARCH_LANGUAGES = ['en', 'es', 'fr', 'ru', 'ar', 'zh'];
@@ -98,6 +99,11 @@ function buildSearchEntries(texts) {
     entries.push({type: 'injury', key: 'injury-' + injury.id, title: injury.name, text: injury.hint || {},
       words: SEARCH_INJURY_WORDS[injury.id] || [], injury: injury.id});
   });
+  Object.keys(REHAB_EXERCISES).forEach(function (id) {
+    var exercise = REHAB_EXERCISES[id];
+    entries.push({type: 'exercise', key: 'exercise-' + id, title: exercise.name, text: fromTexts('searchExerciseText'),
+      words: exercise.words, exercise: id});
+  });
   KNOWLEDGE.forEach(function (part) {
     part.topics.forEach(function (topic, index) {
       var text = {};
@@ -147,7 +153,7 @@ function searchScore(entry, query, code) {
 }
 
 // The best matches, at most 8, best first; ties keep the order of the
-// entries (features, injuries, topics, cities). A single Latin letter is
+// entries (features, injuries, exercises, topics, cities). A single Latin letter is
 // too short to search with; a single Chinese character is a word.
 function searchSite(query, code, entries) {
   query = searchNormalize(query);

@@ -17,6 +17,7 @@ const PAGE_FILES = [
   'return-to-sport.js',
   'risk-check.js',
   'warmup.js',
+  'rehab-moves.js',
   'training-load.js',
   'gear.js',
   'weather.js',

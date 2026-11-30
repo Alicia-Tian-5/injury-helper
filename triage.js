@@ -2,6 +2,8 @@
 // each level. Every piece of text is {en, es, fr, ru, ar, zh}. A rehab stage with `days`
 // [from, to] runs from day `from` to the day before `to`, counted from the
 // injury; stages without it depend on how the body is doing, not the date.
+// A rehab move with `ex` names the exercises in rehab-moves.js it is made of,
+// which get a picture and a follow-along.
 // No page code here, so the assessment rules can be tested on their own (see
 // tests.html).
 
@@ -179,7 +181,7 @@ var ANKLE_SPRAIN = {
       goal: {en: 'Calm the swelling', es: 'Calmar la hinchazón', fr: 'Calmer le gonflement', ru: 'Снять отёк', ar: 'تهدئة التورم', zh: '消肿'},
       moves: [
         {en: 'Rest, ice and raise the ankle (see above).', es: 'Reposo, hielo y tobillo elevado (ver arriba).', fr: 'Repos, glace et cheville surélevée (voir plus haut).', ru: 'Покой, лёд и приподнятая лодыжка (см. выше).', ar: 'الراحة والثلج ورفع الكاحل (انظر أعلاه).', zh: '休息、冰敷、抬高（见上面）。'},
-        {en: 'Ankle pumps: point and flex the foot 20 times, several times a day, only where it does not hurt.', es: 'Bombeo de tobillo: estira y flexiona el pie 20 veces, varias veces al día, solo hasta donde no duela.', fr: 'Pompes de cheville : pointe et ramène le pied 20 fois, plusieurs fois par jour, seulement là où ça ne fait pas mal.', ru: 'Движения стопой: тяни носок от себя и на себя 20 раз, несколько раз в день, только там, где не больно.', ar: 'ضخّ الكاحل: مدّ القدم وثنِها 20 مرة، عدة مرات في اليوم، فقط في المدى الذي لا يؤلم.', zh: '勾脚绷脚：每次 20 下，一天几次，只在不疼的范围内做。'}
+        {ex: ['anklePumps'], en: 'Ankle pumps: point and flex the foot 20 times, several times a day, only where it does not hurt.', es: 'Bombeo de tobillo: estira y flexiona el pie 20 veces, varias veces al día, solo hasta donde no duela.', fr: 'Pompes de cheville : pointe et ramène le pied 20 fois, plusieurs fois par jour, seulement là où ça ne fait pas mal.', ru: 'Движения стопой: тяни носок от себя и на себя 20 раз, несколько раз в день, только там, где не больно.', ar: 'ضخّ الكاحل: مدّ القدم وثنِها 20 مرة، عدة مرات في اليوم، فقط في المدى الذي لا يؤلم.', zh: '勾脚绷脚：每次 20 下，一天几次，只在不疼的范围内做。'}
       ]
     },
     {
@@ -188,8 +190,8 @@ var ANKLE_SPRAIN = {
       goal: {en: 'Move normally again', es: 'Volver a moverse con normalidad', fr: 'Bouger normalement à nouveau', ru: 'Снова двигаться как обычно', ar: 'الحركة الطبيعية من جديد', zh: '恢复正常活动'},
       moves: [
         {en: 'Walk normally as far as pain allows.', es: 'Camina con normalidad hasta donde el dolor lo permita.', fr: 'Marche normalement autant que la douleur le permet.', ru: 'Ходи как обычно, насколько позволяет боль.', ar: 'امشِ بشكل طبيعي بقدر ما يسمح الألم.', zh: '在疼痛允许的范围内正常走路。'},
-        {en: 'Trace the alphabet in the air with your toes.', es: 'Dibuja el abecedario en el aire con los dedos del pie.', fr: 'Dessine l’alphabet dans l’air avec tes orteils.', ru: 'Рисуй пальцами ноги алфавит в воздухе.', ar: 'ارسم حروف الأبجدية في الهواء بأصابع قدمك.', zh: '用脚趾在空中写字母。'},
-        {en: 'Resistance band: push the foot down, up, in and out, 10–15 times each.', es: 'Banda elástica: empuja el pie hacia abajo, arriba, adentro y afuera, 10–15 veces cada uno.', fr: 'Élastique : pousse le pied vers le bas, le haut, l’intérieur et l’extérieur, 10 à 15 fois chaque.', ru: 'Резиновая лента: дави стопой вниз, вверх, внутрь и наружу, по 10–15 раз.', ar: 'شريط المقاومة: ادفع القدم إلى الأسفل والأعلى والداخل والخارج، 10–15 مرة لكل اتجاه.', zh: '弹力带练习：脚往下、往上、往里、往外各推 10–15 下。'}
+        {ex: ['ankleAlphabet'], en: 'Trace the alphabet in the air with your toes.', es: 'Dibuja el abecedario en el aire con los dedos del pie.', fr: 'Dessine l’alphabet dans l’air avec tes orteils.', ru: 'Рисуй пальцами ноги алфавит в воздухе.', ar: 'ارسم حروف الأبجدية في الهواء بأصابع قدمك.', zh: '用脚趾在空中写字母。'},
+        {ex: ['bandAnkle'], en: 'Resistance band: push the foot down, up, in and out, 10–15 times each.', es: 'Banda elástica: empuja el pie hacia abajo, arriba, adentro y afuera, 10–15 veces cada uno.', fr: 'Élastique : pousse le pied vers le bas, le haut, l’intérieur et l’extérieur, 10 à 15 fois chaque.', ru: 'Резиновая лента: дави стопой вниз, вверх, внутрь и наружу, по 10–15 раз.', ar: 'شريط المقاومة: ادفع القدم إلى الأسفل والأعلى والداخل والخارج، 10–15 مرة لكل اتجاه.', zh: '弹力带练习：脚往下、往上、往里、往外各推 10–15 下。'}
       ]
     },
     {
@@ -197,8 +199,8 @@ var ANKLE_SPRAIN = {
       days: [14, 42],
       goal: {en: 'Strength and balance', es: 'Fuerza y equilibrio', fr: 'Force et équilibre', ru: 'Сила и равновесие', ar: 'القوة والتوازن', zh: '力量和平衡'},
       moves: [
-        {en: 'Stand on the injured foot for 30 seconds. When easy, close your eyes.', es: 'Apóyate sobre el pie lesionado 30 segundos. Cuando sea fácil, cierra los ojos.', fr: 'Tiens-toi sur le pied blessé pendant 30 secondes. Quand c’est facile, ferme les yeux.', ru: 'Стой на травмированной ноге 30 секунд. Когда станет легко, закрой глаза.', ar: 'قف على القدم المصابة 30 ثانية. عندما يصبح ذلك سهلًا، أغمض عينيك.', zh: '单脚站在受伤的脚上 30 秒，觉得容易了就闭上眼睛做。'},
-        {en: 'Heel raises: 3 sets of 15.', es: 'Elevaciones de talones: 3 series de 15.', fr: 'Montées sur la pointe des pieds : 3 séries de 15.', ru: 'Подъёмы на носки: 3 подхода по 15.', ar: 'رفع الكعبين: 3 مجموعات من 15.', zh: '提踵：3 组，每组 15 下。'},
+        {ex: ['singleLegStand'], en: 'Stand on the injured foot for 30 seconds. When easy, close your eyes.', es: 'Apóyate sobre el pie lesionado 30 segundos. Cuando sea fácil, cierra los ojos.', fr: 'Tiens-toi sur le pied blessé pendant 30 secondes. Quand c’est facile, ferme les yeux.', ru: 'Стой на травмированной ноге 30 секунд. Когда станет легко, закрой глаза.', ar: 'قف على القدم المصابة 30 ثانية. عندما يصبح ذلك سهلًا، أغمض عينيك.', zh: '单脚站在受伤的脚上 30 秒，觉得容易了就闭上眼睛做。'},
+        {ex: ['heelRaises'], en: 'Heel raises: 3 sets of 15.', es: 'Elevaciones de talones: 3 series de 15.', fr: 'Montées sur la pointe des pieds : 3 séries de 15.', ru: 'Подъёмы на носки: 3 подхода по 15.', ar: 'رفع الكعبين: 3 مجموعات من 15.', zh: '提踵：3 组，每组 15 下。'},
         {en: 'Start light jogging once walking does not hurt.', es: 'Empieza a trotar suave cuando caminar ya no duela.', fr: 'Commence un footing léger dès que la marche ne fait plus mal.', ru: 'Начни лёгкий бег, когда ходьба перестанет болеть.', ar: 'ابدأ الهرولة الخفيفة عندما لا يعود المشي مؤلمًا.', zh: '走路不疼以后，开始慢跑。'}
       ]
     },
@@ -321,8 +323,8 @@ var PATELLA_DISLOCATION = {
       goal: {en: 'Protect the knee, keep the thigh working', es: 'Proteger la rodilla, mantener el muslo activo', fr: 'Protéger le genou, faire travailler la cuisse', ru: 'Защитить колено, сохранить работу бедра', ar: 'احمِ الركبة، وأبقِ الفخذ يعمل', zh: '保护膝盖，保持大腿肌肉不萎缩'},
       moves: [
         {en: 'Wear the brace and use crutches as the doctor says.', es: 'Usa la rodillera y las muletas como diga el médico.', fr: 'Porte l’attelle et utilise les béquilles comme le médecin l’a dit.', ru: 'Носи ортез и используй костыли, как сказал врач.', ar: 'البس الدعامة واستخدم العكازات كما يقول الطبيب.', zh: '按医生说的戴护具、用拐杖。'},
-        {en: 'Quad sets: tighten the front of the thigh for 5 seconds, 20 times.', es: 'Contracciones de cuádriceps: aprieta la parte delantera del muslo 5 segundos, 20 veces.', fr: 'Contractions du quadriceps : serre l’avant de la cuisse 5 secondes, 20 fois.', ru: 'Напряжение квадрицепса: напрягай переднюю поверхность бедра на 5 секунд, 20 раз.', ar: 'شدّ عضلة الفخذ: شدّ مقدمة الفخذ 5 ثوانٍ، 20 مرة.', zh: '股四头肌收缩：绷紧大腿前侧 5 秒，做 20 次。'},
-        {en: 'Straight leg raises lying down: 3 sets of 10.', es: 'Elevaciones de pierna recta acostado: 3 series de 10.', fr: 'Élévations jambe tendue, allongé : 3 séries de 10.', ru: 'Подъёмы прямой ноги лёжа: 3 подхода по 10.', ar: 'رفع الساق المستقيمة مستلقيًا: 3 مجموعات من 10.', zh: '躺着直腿抬高：3 组，每组 10 下。'}
+        {ex: ['quadSets'], en: 'Quad sets: tighten the front of the thigh for 5 seconds, 20 times.', es: 'Contracciones de cuádriceps: aprieta la parte delantera del muslo 5 segundos, 20 veces.', fr: 'Contractions du quadriceps : serre l’avant de la cuisse 5 secondes, 20 fois.', ru: 'Напряжение квадрицепса: напрягай переднюю поверхность бедра на 5 секунд, 20 раз.', ar: 'شدّ عضلة الفخذ: شدّ مقدمة الفخذ 5 ثوانٍ، 20 مرة.', zh: '股四头肌收缩：绷紧大腿前侧 5 秒，做 20 次。'},
+        {ex: ['straightLegRaise'], en: 'Straight leg raises lying down: 3 sets of 10.', es: 'Elevaciones de pierna recta acostado: 3 series de 10.', fr: 'Élévations jambe tendue, allongé : 3 séries de 10.', ru: 'Подъёмы прямой ноги лёжа: 3 подхода по 10.', ar: 'رفع الساق المستقيمة مستلقيًا: 3 مجموعات من 10.', zh: '躺着直腿抬高：3 组，每组 10 下。'}
       ]
     },
     {
@@ -331,7 +333,7 @@ var PATELLA_DISLOCATION = {
       goal: {en: 'Bend the knee again', es: 'Volver a doblar la rodilla', fr: 'Plier à nouveau le genou', ru: 'Снова сгибать колено', ar: 'ثني الركبة من جديد', zh: '恢复弯曲角度'},
       moves: [
         {en: 'Bend the knee a little more each day, only as far as it does not hurt.', es: 'Dobla la rodilla un poco más cada día, solo hasta donde no duela.', fr: 'Plie le genou un peu plus chaque jour, seulement tant que ça ne fait pas mal.', ru: 'Сгибай колено каждый день чуть больше, только пока не больно.', ar: 'اثنِ الركبة أكثر قليلًا كل يوم، فقط إلى الحد الذي لا يؤلم.', zh: '每天多弯一点，只弯到不疼的位置。'},
-        {en: 'Glute bridges and side-lying leg raises to strengthen the hips.', es: 'Puentes de glúteo y elevaciones de pierna de lado para fortalecer las caderas.', fr: 'Ponts fessiers et élévations de jambe sur le côté pour renforcer les hanches.', ru: 'Ягодичный мостик и подъёмы ноги лёжа на боку для укрепления бёдер.', ar: 'جسر الأرداف ورفع الساق على الجانب لتقوية الوركين.', zh: '臀桥、侧躺抬腿，加强髋部力量。'},
+        {ex: ['gluteBridge', 'sideLegRaise'], en: 'Glute bridges and side-lying leg raises to strengthen the hips.', es: 'Puentes de glúteo y elevaciones de pierna de lado para fortalecer las caderas.', fr: 'Ponts fessiers et élévations de jambe sur le côté pour renforcer les hanches.', ru: 'Ягодичный мостик и подъёмы ноги лёжа на боку для укрепления бёдер.', ar: 'جسر الأرداف ورفع الساق على الجانب لتقوية الوركين.', zh: '臀桥、侧躺抬腿，加强髋部力量。'},
         {en: 'Stationary bike with low resistance.', es: 'Bicicleta estática con poca resistencia.', fr: 'Vélo d’appartement avec peu de résistance.', ru: 'Велотренажёр с малым сопротивлением.', ar: 'دراجة ثابتة بمقاومة منخفضة.', zh: '低阻力骑固定自行车。'}
       ]
     },
@@ -340,8 +342,8 @@ var PATELLA_DISLOCATION = {
       days: [42, 84],
       goal: {en: 'Build strength', es: 'Ganar fuerza', fr: 'Gagner en force', ru: 'Набрать силу', ar: 'بناء القوة', zh: '增强力量'},
       moves: [
-        {en: 'Mini squats, step-ups, wall sits.', es: 'Mini sentadillas, subir escalones, sentadilla en la pared.', fr: 'Mini-squats, montées de marche, chaise contre le mur.', ru: 'Неглубокие приседания, шаги на ступеньку, стульчик у стены.', ar: 'قرفصاء صغيرة، وصعود الدرج، والجلوس على الحائط.', zh: '小幅度深蹲、上台阶、靠墙静蹲。'},
-        {en: 'Stand on the injured leg for 30 seconds.', es: 'Apóyate sobre la pierna lesionada 30 segundos.', fr: 'Tiens-toi sur la jambe blessée pendant 30 secondes.', ru: 'Стой на травмированной ноге 30 секунд.', ar: 'قف على الساق المصابة 30 ثانية.', zh: '受伤的腿单脚站 30 秒。'}
+        {ex: ['stepUps', 'wallSit'], en: 'Mini squats, step-ups, wall sits.', es: 'Mini sentadillas, subir escalones, sentadilla en la pared.', fr: 'Mini-squats, montées de marche, chaise contre le mur.', ru: 'Неглубокие приседания, шаги на ступеньку, стульчик у стены.', ar: 'قرفصاء صغيرة، وصعود الدرج، والجلوس على الحائط.', zh: '小幅度深蹲、上台阶、靠墙静蹲。'},
+        {ex: ['singleLegStand'], en: 'Stand on the injured leg for 30 seconds.', es: 'Apóyate sobre la pierna lesionada 30 segundos.', fr: 'Tiens-toi sur la jambe blessée pendant 30 secondes.', ru: 'Стой на травмированной ноге 30 секунд.', ar: 'قف على الساق المصابة 30 ثانية.', zh: '受伤的腿单脚站 30 秒。'}
       ]
     },
     {
@@ -439,7 +441,7 @@ var OTHER_SPRAIN = {
       goal: {en: 'Strength and control', es: 'Fuerza y control', fr: 'Force et contrôle', ru: 'Сила и контроль', ar: 'القوة والتحكم', zh: '力量和控制'},
       moves: [
         {en: 'Resistance band exercises in every direction the joint moves, 3 sets of 10–15.', es: 'Ejercicios con banda elástica en todas las direcciones en que se mueve la articulación, 3 series de 10–15.', fr: 'Exercices à l’élastique dans tous les sens où l’articulation bouge, 3 séries de 10 à 15.', ru: 'Упражнения с резиновой лентой во всех направлениях, в которых двигается сустав, 3 подхода по 10–15.', ar: 'تمارين شريط المقاومة في كل اتجاه يتحرك فيه المفصل، 3 مجموعات من 10–15.', zh: '用弹力带往关节能动的每个方向练习，每个方向 3 组，每组 10–15 下。'},
-        {en: 'Balance work: single-leg stance for the knee, weight-bearing on hands for the wrist.', es: 'Trabajo de equilibrio: apoyo en una pierna para la rodilla, apoyar peso en las manos para la muñeca.', fr: 'Équilibre : appui sur une jambe pour le genou, appui sur les mains pour le poignet.', ru: 'Равновесие: стойка на одной ноге для колена, опора на руки для запястья.', ar: 'تمارين التوازن: الوقوف على ساق واحدة للركبة، وحمل الوزن على اليدين للرسغ.', zh: '平衡练习：膝盖练单脚站，手腕练撑地承重。'}
+        {ex: ['singleLegStand'], en: 'Balance work: single-leg stance for the knee, weight-bearing on hands for the wrist.', es: 'Trabajo de equilibrio: apoyo en una pierna para la rodilla, apoyar peso en las manos para la muñeca.', fr: 'Équilibre : appui sur une jambe pour le genou, appui sur les mains pour le poignet.', ru: 'Равновесие: стойка на одной ноге для колена, опора на руки для запястья.', ar: 'تمارين التوازن: الوقوف على ساق واحدة للركبة، وحمل الوزن على اليدين للرسغ.', zh: '平衡练习：膝盖练单脚站，手腕练撑地承重。'}
       ]
     },
     {
@@ -533,7 +535,7 @@ var MUSCLE_STRAIN = {
       days: [14, 42],
       goal: {en: 'Rebuild strength', es: 'Recuperar la fuerza', fr: 'Reconstruire la force', ru: 'Восстановить силу', ar: 'إعادة بناء القوة', zh: '恢复力量'},
       moves: [
-        {en: 'Thigh: bridges, then slow hamstring curls. Calf: heel raises. Groin: squeezing a ball between the knees.', es: 'Muslo: puentes, después curl de isquiotibiales lento. Pantorrilla: elevaciones de talones. Ingle: apretar una pelota entre las rodillas.', fr: 'Cuisse : ponts, puis flexions lentes des ischio-jambiers. Mollet : montées sur la pointe des pieds. Aine : serrer un ballon entre les genoux.', ru: 'Бедро: мостик, затем медленные сгибания на заднюю поверхность. Икра: подъёмы на носки. Пах: сжимание мяча между коленями.', ar: 'الفخذ: الجسر، ثم ثني أوتار الركبة ببطء. الساق: رفع الكعبين. أصل الفخذ: ضغط كرة بين الركبتين.', zh: '大腿：臀桥，再做慢速腿弯举。小腿：提踵。腹股沟：双膝夹球。'},
+        {ex: ['gluteBridge', 'heelRaises'], en: 'Thigh: bridges, then slow hamstring curls. Calf: heel raises. Groin: squeezing a ball between the knees.', es: 'Muslo: puentes, después curl de isquiotibiales lento. Pantorrilla: elevaciones de talones. Ingle: apretar una pelota entre las rodillas.', fr: 'Cuisse : ponts, puis flexions lentes des ischio-jambiers. Mollet : montées sur la pointe des pieds. Aine : serrer un ballon entre les genoux.', ru: 'Бедро: мостик, затем медленные сгибания на заднюю поверхность. Икра: подъёмы на носки. Пах: сжимание мяча между коленями.', ar: 'الفخذ: الجسر، ثم ثني أوتار الركبة ببطء. الساق: رفع الكعبين. أصل الفخذ: ضغط كرة بين الركبتين.', zh: '大腿：臀桥，再做慢速腿弯举。小腿：提踵。腹股沟：双膝夹球。'},
         {en: 'Jog, then run faster, as long as it stays pain-free.', es: 'Trota, después corre más rápido, siempre que no duela.', fr: 'Footing, puis course plus rapide, tant que ça reste sans douleur.', ru: 'Бег трусцой, затем быстрее, пока остаётся без боли.', ar: 'هرول، ثم اركض أسرع، ما دام ذلك بلا ألم.', zh: '先慢跑，不疼的话再逐渐加速。'}
       ]
     },
@@ -1154,7 +1156,7 @@ var OVERUSE = {
       days: [14, 42],
       goal: {en: 'Load the tissue slowly', es: 'Cargar el tejido poco a poco', fr: 'Charger le tissu lentement', ru: 'Нагружать ткань медленно', ar: 'حمّل النسيج ببطء', zh: '慢慢给组织加负荷'},
       moves: [
-        {en: 'Achilles: slow heel raises and lowers. Knee: wall sits. Elbow: slow wrist lifts with a light weight.', es: 'Aquiles: subir y bajar talones despacio. Rodilla: sentadilla en la pared. Codo: levantar la muñeca despacio con un peso ligero.', fr: 'Achille : montées et descentes lentes sur la pointe des pieds. Genou : chaise contre le mur. Coude : levées lentes du poignet avec un poids léger.', ru: 'Ахиллово сухожилие: медленные подъёмы и опускания на носках. Колено: стульчик у стены. Локоть: медленные подъёмы кисти с лёгким весом.', ar: 'وتر العرقوب: رفع الكعبين وإنزالهما ببطء. الركبة: الجلوس على الحائط. المرفق: رفع الرسغ ببطء بوزن خفيف.', zh: '跟腱：慢速提踵、慢慢放下。膝盖：靠墙静蹲。手肘：拿轻重量慢慢抬手腕。'}
+        {ex: ['heelRaises', 'wallSit'], en: 'Achilles: slow heel raises and lowers. Knee: wall sits. Elbow: slow wrist lifts with a light weight.', es: 'Aquiles: subir y bajar talones despacio. Rodilla: sentadilla en la pared. Codo: levantar la muñeca despacio con un peso ligero.', fr: 'Achille : montées et descentes lentes sur la pointe des pieds. Genou : chaise contre le mur. Coude : levées lentes du poignet avec un poids léger.', ru: 'Ахиллово сухожилие: медленные подъёмы и опускания на носках. Колено: стульчик у стены. Локоть: медленные подъёмы кисти с лёгким весом.', ar: 'وتر العرقوب: رفع الكعبين وإنزالهما ببطء. الركبة: الجلوس على الحائط. المرفق: رفع الرسغ ببطء بوزن خفيف.', zh: '跟腱：慢速提踵、慢慢放下。膝盖：靠墙静蹲。手肘：拿轻重量慢慢抬手腕。'}
       ]
     },
     {

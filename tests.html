@@ -20,6 +20,7 @@ body{margin:0;padding:16px;background:#fff;color:#1d2330;font:15px/1.5 -apple-sy
 <script src="return-to-sport.js"></script>
 <script src="risk-check.js"></script>
 <script src="warmup.js"></script>
+<script src="rehab-moves.js"></script>
 <script src="training-load.js"></script>
 <script src="gear.js"></script>
 <script src="weather.js"></script>
@@ -407,6 +408,66 @@ test('warm-up: a paused timer does not count down, and skip keeps it paused', fu
   equal(warmupTogglePause(timer).paused, false);
   equal(warmupClock(90), '1:30');
   equal(warmupClock(45), '0:45');
+});
+test('rehab exercises: every one has six languages and a picture, and every rehab move points to real ones', function () {
+  var used = [];
+  INJURIES.forEach(function (injury) {
+    injury.rehab.forEach(function (stage) {
+      stage.moves.forEach(function (move) {
+        (move.ex || []).forEach(function (id) {
+          if (!rehabExercise(id)) throw new Error(injury.id + ' points to a missing exercise: ' + id);
+          used.push(id);
+        });
+      });
+    });
+  });
+  Object.keys(REHAB_EXERCISES).forEach(function (id) {
+    var exercise = REHAB_EXERCISES[id];
+    if (used.indexOf(id) < 0) throw new Error('no rehab move uses ' + id);
+    if (!EXERCISE_PICTURES[id]) throw new Error('no picture for ' + id);
+    [exercise.name, exercise.careful].concat(exercise.steps, exercise.setNames || []).forEach(function (text) {
+      ['en', 'es', 'fr', 'ru', 'ar', 'zh'].forEach(function (code) { if (!text[code]) throw new Error('missing ' + code + ' in ' + id); });
+    });
+    exercise.rhythm.forEach(function (part) { if (!EXERCISE_CUES[part[0]]) throw new Error('missing cue ' + part[0]); });
+    if (exercise.setNames) equal(exercise.setNames.length, exercise.sets);
+  });
+  equal(exercisesOfStage(findInjury('patella').rehab[1]).join(','), 'gluteBridge,sideLegRaise');
+  equal(exercisesOfStage(findInjury('wound').rehab[0]).length, 0);
+});
+test('rehab exercises: the follow-along counts each part, rep and set, rests between sets, then finishes', function () {
+  // Straight leg raise: lift 2, hold 2, lower 2; 10 reps; 3 sets; 30 s rest.
+  var timer = exerciseStart('straightLegRaise');
+  equal(exerciseCue(timer).en, 'Lift');
+  timer = exerciseTick(exerciseTick(timer));
+  equal(exerciseCue(timer).en, 'Hold');
+  timer = exerciseTick(exerciseTick(timer));
+  equal(exerciseCue(timer).en, 'Lower slowly');
+  timer = exerciseTick(exerciseTick(timer));
+  equal(timer.rep, 2);
+  var ticks = 6;
+  while (!timer.resting) { timer = exerciseTick(timer); ticks++; }
+  equal(ticks, 60);
+  equal(timer.left, 30);
+  equal(exerciseCue(timer), null);
+  while (!timer.done) { timer = exerciseTick(timer); ticks++; }
+  equal(ticks, 3 * 60 + 2 * 30);
+  equal(exerciseTick(timer).done, true);
+});
+test('rehab exercises: skip ends a rest or the rest of a set; pause stops the count', function () {
+  var timer = exerciseSkip(exerciseStart('bandAnkle'));
+  equal(timer.resting, true);
+  timer = exerciseSkip(timer);
+  equal(timer.set, 2);
+  equal(timer.rep, 1);
+  equal(timer.resting, false);
+  // One set and no rest: skipping finishes it.
+  equal(exerciseSkip(exerciseStart('quadSets')).done, true);
+  var paused = exerciseTogglePause(exerciseStart('wallSit'));
+  equal(exerciseTick(paused).left, 20);
+  equal(exerciseTogglePause(paused).paused, false);
+  equal(isHoldExercise(REHAB_EXERCISES.wallSit), true);
+  equal(isHoldExercise(REHAB_EXERCISES.heelRaises), false);
+  equal(exercisePicture('heelRaises').indexOf('<svg viewBox="0 0 160 100"'), 0);
 });
 test('training log: a big week after two steady weeks is a jump; removing it takes the warning away', function () {
   var today = '2026-11-22';
@@ -1220,7 +1281,7 @@ function testSpanishSwitch() {
         var empty = [].slice.call(doc.querySelectorAll('h1, h2, h3, button, summary'))
           .filter(function (element) {
             var name = element.textContent.trim() || element.getAttribute('aria-label') || '';
-            return !element.closest('[hidden]:not(.view)') && name === '';
+            return !element.closest('[hidden]:not(.view), dialog:not([open])') && name === '';
           })
           .map(function (element) { return element.id || element.className || element.tagName; });
         if (empty.length) throw new Error('empty: ' + empty.join(', '));
@@ -1248,6 +1309,55 @@ function testSpanishSwitch() {
         var knee = keys('膝盖');
         equal(knee[0], 'injury-patella');
         equal(knee.indexOf('feature-gear') > 0 && knee.indexOf('feature-risk') > 0, true);
+      });
+      test('rehab exercises: the results have picture buttons that open the card and run the follow-along', function () {
+        // So finishing here can never tick a real plan on this device.
+        var tickPlan = page.tickPlanForExercise;
+        page.tickPlanForExercise = function () { return null; };
+        try {
+          var injury = page.findInjury('patella');
+          page.pickCategory(page.CATEGORIES.filter(function (category) { return category.injuries.indexOf(injury) >= 0; })[0]);
+          page.pickInjury(injury);
+          page.currentInjury = injury;
+          page.renderResults();
+          var buttons = doc.querySelectorAll('#rehab [data-exercise]');
+          equal(buttons.length, 7);
+          var exercise = page.REHAB_EXERCISES.straightLegRaise;
+          equal(buttons[1].textContent, page.t('exerciseOpen').replace('{0}', page.L(exercise.name)));
+          buttons[1].click();
+          var dialog = doc.getElementById('exerciseDialog');
+          equal(dialog.open, true);
+          equal(doc.getElementById('exerciseName').textContent, page.L(exercise.name));
+          equal(doc.getElementById('exerciseDose').textContent, page.t('exerciseDoseSets').replace('{0}', 3).replace('{1}', 10));
+          equal(doc.querySelectorAll('#exerciseSteps li').length, 3);
+          equal(doc.querySelectorAll('#exercisePic svg').length, 1);
+          doc.getElementById('exerciseStart').click();
+          equal(doc.getElementById('exerciseCue').textContent, page.L(page.EXERCISE_CUES.up));
+          equal(doc.getElementById('exerciseCount').textContent, page.t('exerciseCount').replace('{0}', 1).replace('{1}', 10).replace('{2}', 1).replace('{3}', 3));
+          for (var i = 0; i < 5; i++) doc.getElementById('exerciseSkip').click();
+          equal(doc.getElementById('exerciseDone').hidden, false);
+          equal(doc.getElementById('exerciseDoneText').textContent, page.t('exerciseTickHint'));
+          equal(page.exercise.interval, null);
+          doc.getElementById('exerciseAgain').click();
+          equal(page.exercise.timer, null);
+          equal(doc.getElementById('exerciseInfo').hidden, false);
+          dialog.close();
+          equal(dialog.open, false);
+        } finally {
+          page.tickPlanForExercise = tickPlan;
+        }
+      });
+      test('search: a rehab exercise is found by everyday words and opens its card', function () {
+        var entries = page.buildSearchEntries(page.T);
+        function keys(query, code) { return page.searchSite(query, code || 'zh', entries).map(function (e) { return e.key; }); }
+        equal(keys('提踵')[0], 'exercise-heelRaises');
+        equal(keys('踮脚')[0], 'exercise-heelRaises');
+        equal(keys('wall sit', 'en')[0], 'exercise-wallSit');
+        equal(keys('崴脚')[0], 'injury-ankle');
+        page.openSearchResult(entries.filter(function (entry) { return entry.key === 'exercise-stepUps'; })[0]);
+        equal(doc.getElementById('exerciseDialog').open, true);
+        equal(doc.getElementById('exerciseName').textContent, page.L(page.REHAB_EXERCISES.stepUps.name));
+        doc.getElementById('exerciseDialog').close();
       });
       test('search: every suggested word finds something, in all six languages', function () {
         var entries = page.buildSearchEntries(page.T);

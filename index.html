@@ -401,6 +401,18 @@ body.touring .site-header{z-index:21;pointer-events:none}
 .tabs a.tour-target,.search-btn.tour-target{outline:3px solid #e8a33d;outline-offset:-3px;animation:tour-pulse 1.2s ease-in-out 3}
 @keyframes tour-pulse{50%{outline-color:transparent}}
 @media (prefers-reduced-motion:reduce){.tabs a.tour-target,.search-btn.tour-target{animation:none}}
+.exercise{border:0;border-radius:10px;background:var(--card);color:var(--text);box-shadow:0 10px 40px rgba(0,0,0,.3);width:calc(100% - 32px);max-width:460px;max-height:calc(100vh - 32px);overflow-y:auto;padding:16px 18px}
+.exercise::backdrop{background:rgba(10,20,35,.45)}
+.exercise h2{margin:6px 0;color:var(--acc)}
+.exercise .warmup-clock{margin:4px 0 12px}
+.exercise-pic svg{display:block;width:100%;max-width:320px;height:auto;margin:4px auto 8px}
+.exercise-pic .b{stroke:var(--acc);stroke-width:4}
+.exercise-pic .p{stroke:var(--muted);stroke-width:2}
+.exercise-pic .g{stroke:var(--muted);stroke-width:3;stroke-dasharray:3 5}
+.exercise-pic .t,.exercise-pic .a{stroke:#e8a33d;stroke-width:3}
+.exercise-careful{background:var(--orange-soft);border-inline-start:3px solid #e8a33d;padding:6px 10px;margin:8px 0 14px}
+.exercise-links{display:flex;flex-wrap:wrap;gap:0 12px}
+.exercise-links .link-btn{margin:0;padding:6px 0;text-align:start;min-height:36px}
 @media (max-width:600px){
   .tour-backdrop{align-items:flex-end;padding:0}
   .tour-card{max-width:none;border-radius:14px 14px 0 0;max-height:70vh}
@@ -1243,6 +1255,35 @@ h1 a{text-decoration:none}
   </div>
 </div>
 
+<dialog class="exercise" id="exerciseDialog" aria-labelledby="exerciseName">
+  <div class="tour-top">
+    <h2 id="exerciseName"></h2>
+    <button type="button" class="link-btn tour-skip" id="exerciseClose"></button>
+  </div>
+  <div class="exercise-pic" id="exercisePic"></div>
+  <div id="exerciseInfo">
+    <p class="muted" id="exerciseDose"></p>
+    <ol class="points" id="exerciseSteps"></ol>
+    <p class="exercise-careful"><strong id="exerciseCarefulLabel"></strong> <span id="exerciseCareful"></span></p>
+    <button type="button" class="primary" id="exerciseStart"></button>
+  </div>
+  <div class="warmup-run" id="exerciseRun" hidden>
+    <p class="muted" id="exerciseCount"></p>
+    <h3 id="exerciseCue" aria-live="polite"></h3>
+    <p class="warmup-clock" id="exerciseClock"></p>
+    <div class="warmup-buttons">
+      <button type="button" class="primary" id="exercisePause"></button>
+      <button type="button" class="secondary" id="exerciseSkip"></button>
+      <button type="button" class="secondary" id="exerciseStop"></button>
+    </div>
+  </div>
+  <div class="warmup-run" id="exerciseDone" aria-live="polite" hidden>
+    <h3 id="exerciseDoneTitle"></h3>
+    <p id="exerciseDoneText"></p>
+    <button type="button" class="secondary" id="exerciseAgain"></button>
+  </div>
+</dialog>
+
 <script src="triage.js"></script>
 <script src="share.js"></script>
 <script src="chat.js"></script>
@@ -1253,6 +1294,7 @@ h1 a{text-decoration:none}
 <script src="return-to-sport.js"></script>
 <script src="risk-check.js"></script>
 <script src="warmup.js"></script>
+<script src="rehab-moves.js"></script>
 <script src="training-load.js"></script>
 <script src="gear.js"></script>
 <script src="weather.js"></script>
@@ -1780,6 +1822,7 @@ var T = {
     searchTypeInjury: 'Injury',
     searchTypeTopic: 'Health tip',
     searchTypeCity: 'City',
+    searchTypeExercise: 'Rehab exercise',
     learnToolsTitle: 'Prevention tools',
     learnKnowledgeTitle: 'Health tips',
     pageBack: '← Back to contents',
@@ -1874,7 +1917,27 @@ var T = {
     accountGuestBtn: 'Try it first without signing in',
     accountGuestNote: 'Records stay only on this device, and anyone using it can see them.',
     accountGuestWho: 'Trying without an account',
-    accountGuestGroup: 'Group chat and friends need an account, because others see your nickname.'
+    accountGuestGroup: 'Group chat and friends need an account, because others see your nickname.',
+    exerciseOpen: 'Picture and follow-along: {0}',
+    exerciseClose: 'Close',
+    exerciseDoseSets: '{0} sets of {1}',
+    exerciseDoseOnce: '{1} times',
+    exerciseDoseHold: '{0} times, {1} seconds each',
+    exerciseDoseTime: 'About {1} seconds',
+    exerciseCareful: 'Careful:',
+    exerciseStart: 'Start follow-along',
+    exerciseCount: 'Rep {0} of {1} · Set {2} of {3}',
+    exerciseCountReps: 'Rep {0} of {1}',
+    exerciseCountSets: 'Round {2} of {3}',
+    exerciseSetName: '{0}: {1}',
+    exerciseRest: 'Rest',
+    exerciseRestNext: 'Next: set {0} of {1}',
+    exerciseDoneTitle: 'Done!',
+    exerciseTicked: 'Ticked off in today\'s rehab plan: {0}',
+    exerciseAlreadyTicked: 'Today\'s rehab plan is already ticked: {0}',
+    exerciseTickHint: 'Add this stage to your rehab plan (in the recovery log), and finishing a follow-along will tick it off for you.',
+    exerciseAgain: 'Do it again',
+    searchExerciseText: 'Rehab exercise with a picture and a follow-along'
   },
   // Spanish: written by Claude, not yet checked by a Spanish speaker.
   es: {
@@ -2387,6 +2450,7 @@ var T = {
     searchTypeInjury: 'Lesión',
     searchTypeTopic: 'Consejo',
     searchTypeCity: 'Ciudad',
+    searchTypeExercise: 'Ejercicio de rehabilitación',
     learnToolsTitle: 'Herramientas de prevención',
     learnKnowledgeTitle: 'Consejos de salud',
     pageBack: '← Volver al índice',
@@ -2481,7 +2545,27 @@ var T = {
     accountGuestBtn: 'Probar primero sin iniciar sesión',
     accountGuestNote: 'Los registros se quedan solo en este dispositivo, y cualquiera que lo use puede verlos.',
     accountGuestWho: 'Probando sin cuenta',
-    accountGuestGroup: 'El chat de grupo y los amigos necesitan una cuenta, porque otros ven tu apodo.'
+    accountGuestGroup: 'El chat de grupo y los amigos necesitan una cuenta, porque otros ven tu apodo.',
+    exerciseOpen: 'Imagen y ejercicio guiado: {0}',
+    exerciseClose: 'Cerrar',
+    exerciseDoseSets: '{0} series de {1}',
+    exerciseDoseOnce: '{1} veces',
+    exerciseDoseHold: '{0} veces, {1} segundos cada una',
+    exerciseDoseTime: 'Unos {1} segundos',
+    exerciseCareful: 'Cuidado:',
+    exerciseStart: 'Empezar el ejercicio guiado',
+    exerciseCount: 'Repetición {0} de {1} · Serie {2} de {3}',
+    exerciseCountReps: 'Repetición {0} de {1}',
+    exerciseCountSets: 'Ronda {2} de {3}',
+    exerciseSetName: '{0}: {1}',
+    exerciseRest: 'Descansa',
+    exerciseRestNext: 'Siguiente: serie {0} de {1}',
+    exerciseDoneTitle: '¡Hecho!',
+    exerciseTicked: 'Marcado en el plan de rehabilitación de hoy: {0}',
+    exerciseAlreadyTicked: 'El plan de rehabilitación de hoy ya está marcado: {0}',
+    exerciseTickHint: 'Añade esta etapa a tu plan de rehabilitación (en el registro de recuperación) y, al terminar un ejercicio guiado, se marcará sola.',
+    exerciseAgain: 'Hacerlo otra vez',
+    searchExerciseText: 'Ejercicio de rehabilitación con imagen y guía paso a paso'
   },
   // French: written by Claude, not yet checked by a French speaker.
   fr: {
@@ -2994,6 +3078,7 @@ var T = {
     searchTypeInjury: 'Blessure',
     searchTypeTopic: 'Conseil santé',
     searchTypeCity: 'Ville',
+    searchTypeExercise: 'Exercice de rééducation',
     learnToolsTitle: 'Outils de prévention',
     learnKnowledgeTitle: 'Conseils santé',
     pageBack: '← Retour au sommaire',
@@ -3088,7 +3173,27 @@ var T = {
     accountGuestBtn: 'Essayer d’abord sans se connecter',
     accountGuestNote: 'Les notes restent seulement sur cet appareil, et toute personne qui l’utilise peut les voir.',
     accountGuestWho: 'Essai sans compte',
-    accountGuestGroup: 'Le chat de groupe et les amis demandent un compte, car les autres voient ton pseudo.'
+    accountGuestGroup: 'Le chat de groupe et les amis demandent un compte, car les autres voient ton pseudo.',
+    exerciseOpen: 'Image et exercice guidé : {0}',
+    exerciseClose: 'Fermer',
+    exerciseDoseSets: '{0} séries de {1}',
+    exerciseDoseOnce: '{1} fois',
+    exerciseDoseHold: '{0} fois, {1} secondes chacune',
+    exerciseDoseTime: 'Environ {1} secondes',
+    exerciseCareful: 'Attention :',
+    exerciseStart: 'Commencer l’exercice guidé',
+    exerciseCount: 'Répétition {0} sur {1} · Série {2} sur {3}',
+    exerciseCountReps: 'Répétition {0} sur {1}',
+    exerciseCountSets: 'Tour {2} sur {3}',
+    exerciseSetName: '{0} : {1}',
+    exerciseRest: 'Repos',
+    exerciseRestNext: 'Ensuite : série {0} sur {1}',
+    exerciseDoneTitle: 'Terminé !',
+    exerciseTicked: 'Coché dans le programme de rééducation du jour : {0}',
+    exerciseAlreadyTicked: 'Le programme de rééducation du jour est déjà coché : {0}',
+    exerciseTickHint: 'Ajoute cette étape à ton programme de rééducation (dans le journal de récupération), et finir un exercice guidé la cochera pour toi.',
+    exerciseAgain: 'Recommencer',
+    searchExerciseText: 'Exercice de rééducation avec image et guidage pas à pas'
   },
   // Russian: written by Claude, not yet checked by a Russian speaker.
   ru: {
@@ -3601,6 +3706,7 @@ var T = {
     searchTypeInjury: 'Травма',
     searchTypeTopic: 'Совет',
     searchTypeCity: 'Город',
+    searchTypeExercise: 'Упражнение',
     learnToolsTitle: 'Профилактика',
     learnKnowledgeTitle: 'Советы о здоровье',
     pageBack: '← К содержанию',
@@ -3695,7 +3801,27 @@ var T = {
     accountGuestBtn: 'Сначала попробовать без входа',
     accountGuestNote: 'Записи хранятся только на этом устройстве, и их может увидеть любой, кто им пользуется.',
     accountGuestWho: 'Пробный режим без входа',
-    accountGuestGroup: 'Для группового чата и друзей нужен аккаунт, потому что другие видят твой ник.'
+    accountGuestGroup: 'Для группового чата и друзей нужен аккаунт, потому что другие видят твой ник.',
+    exerciseOpen: 'Картинка и упражнение по шагам: {0}',
+    exerciseClose: 'Закрыть',
+    exerciseDoseSets: '{0} подхода по {1}',
+    exerciseDoseOnce: '{1} раз',
+    exerciseDoseHold: '{0} раза по {1} секунд',
+    exerciseDoseTime: 'Около {1} секунд',
+    exerciseCareful: 'Осторожно:',
+    exerciseStart: 'Начать по шагам',
+    exerciseCount: 'Повтор {0} из {1} · Подход {2} из {3}',
+    exerciseCountReps: 'Повтор {0} из {1}',
+    exerciseCountSets: 'Раунд {2} из {3}',
+    exerciseSetName: '{0}: {1}',
+    exerciseRest: 'Отдых',
+    exerciseRestNext: 'Дальше: подход {0} из {1}',
+    exerciseDoneTitle: 'Готово!',
+    exerciseTicked: 'Отмечено в плане реабилитации на сегодня: {0}',
+    exerciseAlreadyTicked: 'В плане на сегодня уже отмечено: {0}',
+    exerciseTickHint: 'Добавь этот этап в план реабилитации (в дневнике восстановления), и после упражнения по шагам он отметится сам.',
+    exerciseAgain: 'Ещё раз',
+    searchExerciseText: 'Упражнение для реабилитации с картинкой и подсказками по шагам'
   },
   // Arabic: written by Claude, not yet checked by an Arabic speaker. The page
   // reads right to left in Arabic (see isRightToLeft).
@@ -4209,6 +4335,7 @@ var T = {
     searchTypeInjury: 'إصابة',
     searchTypeTopic: 'نصيحة صحية',
     searchTypeCity: 'مدينة',
+    searchTypeExercise: 'تمرين تأهيل',
     learnToolsTitle: 'أدوات الوقاية',
     learnKnowledgeTitle: 'نصائح صحية',
     pageBack: '← العودة إلى المحتويات',
@@ -4303,7 +4430,27 @@ var T = {
     accountGuestBtn: 'جرّب أولًا دون تسجيل الدخول',
     accountGuestNote: 'تبقى السجلات على هذا الجهاز فقط، ويمكن لأي شخص يستخدمه رؤيتها.',
     accountGuestWho: 'تجربة دون حساب',
-    accountGuestGroup: 'الدردشة الجماعية والأصدقاء تحتاج إلى حساب، لأن الآخرين يرون اسمك المستعار.'
+    accountGuestGroup: 'الدردشة الجماعية والأصدقاء تحتاج إلى حساب، لأن الآخرين يرون اسمك المستعار.',
+    exerciseOpen: 'صورة وتمرين موجَّه: {0}',
+    exerciseClose: 'إغلاق',
+    exerciseDoseSets: '{0} مجموعات من {1}',
+    exerciseDoseOnce: '{1} مرات',
+    exerciseDoseHold: '{0} مرات، {1} ثانية لكل مرة',
+    exerciseDoseTime: 'نحو {1} ثانية',
+    exerciseCareful: 'انتبه:',
+    exerciseStart: 'ابدأ التمرين الموجَّه',
+    exerciseCount: 'التكرار {0} من {1} · المجموعة {2} من {3}',
+    exerciseCountReps: 'التكرار {0} من {1}',
+    exerciseCountSets: 'الجولة {2} من {3}',
+    exerciseSetName: '{0}: {1}',
+    exerciseRest: 'استراحة',
+    exerciseRestNext: 'التالي: المجموعة {0} من {1}',
+    exerciseDoneTitle: 'انتهيت!',
+    exerciseTicked: 'تم وضع علامة في خطة التأهيل لليوم: {0}',
+    exerciseAlreadyTicked: 'خطة التأهيل لليوم عليها علامة بالفعل: {0}',
+    exerciseTickHint: 'أضف هذه المرحلة إلى خطة التأهيل (في سجل التعافي)، وعند إنهاء تمرين موجَّه ستوضع العلامة تلقائيًا.',
+    exerciseAgain: 'كرّره مرة أخرى',
+    searchExerciseText: 'تمرين تأهيل مع صورة وإرشاد خطوة بخطوة'
   },
   zh: {
     title: '运动损伤急救助手',
@@ -4814,6 +4961,7 @@ var T = {
     searchTypeInjury: '伤情',
     searchTypeTopic: '知识',
     searchTypeCity: '城市',
+    searchTypeExercise: '康复动作',
     learnToolsTitle: '预防工具',
     learnKnowledgeTitle: '运动知识',
     pageBack: '← 返回目录',
@@ -4908,7 +5056,27 @@ var T = {
     accountGuestBtn: '先不登录，直接试试',
     accountGuestNote: '记录只存在这台设备上，用这台设备的人都能看到。',
     accountGuestWho: '试用中（没有登录）',
-    accountGuestGroup: '群聊和好友需要登录，因为别人会看到你的昵称。'
+    accountGuestGroup: '群聊和好友需要登录，因为别人会看到你的昵称。',
+    exerciseOpen: '看图跟练：{0}',
+    exerciseClose: '关闭',
+    exerciseDoseSets: '{0} 组，每组 {1} 次',
+    exerciseDoseOnce: '{1} 次',
+    exerciseDoseHold: '{0} 次，每次 {1} 秒',
+    exerciseDoseTime: '约 {1} 秒',
+    exerciseCareful: '注意：',
+    exerciseStart: '开始跟练',
+    exerciseCount: '第 {0} 次 / 共 {1} 次 · 第 {2} 组 / 共 {3} 组',
+    exerciseCountReps: '第 {0} 次 / 共 {1} 次',
+    exerciseCountSets: '第 {2} 轮 / 共 {3} 轮',
+    exerciseSetName: '{0}：{1}',
+    exerciseRest: '休息一下',
+    exerciseRestNext: '下一组：第 {0} 组 / 共 {1} 组',
+    exerciseDoneTitle: '做完了！',
+    exerciseTicked: '已在今天的康复计划上打勾：{0}',
+    exerciseAlreadyTicked: '今天的康复计划已经打过勾了：{0}',
+    exerciseTickHint: '把这个阶段加进康复计划（在康复记录里），以后做完跟练会自动打勾。',
+    exerciseAgain: '再做一次',
+    searchExerciseText: '带图的康复动作，可以跟着做'
   }
 };
 
@@ -6148,6 +6316,8 @@ function renderResults() {
     phase.moves.forEach(function (m) {
       var li = document.createElement('li');
       li.textContent = L(m);
+      var links = exerciseLinks(m);
+      if (links) li.appendChild(links);
       div.querySelector('ul').appendChild(li);
     });
     rehab.appendChild(div);
@@ -6263,6 +6433,7 @@ function renderAll() {
   renderReturnToSport();
   renderRiskCheck();
   renderWarmup();
+  renderExercise();
   renderTraining();
   renderGear();
   renderWeather();
@@ -6491,6 +6662,168 @@ function warmupBackToStart() {
 }
 $('warmupStop').addEventListener('click', warmupBackToStart);
 $('warmupAgain').addEventListener('click', warmupBackToStart);
+
+// ---- Rehab exercise follow-along ----
+// One exercise at a time, in a dialog over whichever page opened it: a rehab
+// move in the results, a stage in today's plan, or search. `planItem` is the
+// plan item it was opened from, if any; `ticked` says what finishing it
+// ticked off in today's plan.
+var exercise = {id: '', planItem: null, timer: null, interval: null, audio: null, ticked: null};
+
+// "3 sets of 10", "20 times", "3 times, 30 seconds each".
+function exerciseDoseText(item) {
+  var key = isHoldExercise(item) ? (item.sets > 1 ? 'exerciseDoseHold' : 'exerciseDoseTime')
+    : (item.sets > 1 ? 'exerciseDoseSets' : 'exerciseDoseOnce');
+  return t(key).replace('{0}', item.sets).replace('{1}', isHoldExercise(item) ? item.rhythm[0][1] : item.reps);
+}
+
+// "Rep 3 of 10 · Set 1 of 3", or what comes next during a rest.
+function exerciseCountText(item, timer) {
+  var set = timer.resting ? timer.set + 1 : timer.set;
+  var key = timer.resting ? 'exerciseRestNext'
+    : isHoldExercise(item) ? (item.sets > 1 ? 'exerciseCountSets' : '')
+    : (item.sets > 1 ? 'exerciseCount' : 'exerciseCountReps');
+  if (!key) return '';
+  var text = timer.resting ? t(key).replace('{0}', set).replace('{1}', item.sets)
+    : t(key).replace('{0}', timer.rep).replace('{1}', item.reps).replace('{2}', set).replace('{3}', item.sets);
+  return item.setNames ? t('exerciseSetName').replace('{0}', text).replace('{1}', L(item.setNames[set - 1])) : text;
+}
+
+function exerciseDoneText() {
+  if (!exercise.ticked) return t('exerciseTickHint');
+  return t(exercise.ticked.already ? 'exerciseAlreadyTicked' : 'exerciseTicked')
+    .replace('{0}', exercise.ticked.names.join(lang === 'zh' ? '、' : ', '));
+}
+
+function renderExercise() {
+  ['exerciseClose', 'exerciseStart', 'exerciseDoneTitle', 'exerciseAgain'].forEach(function (id) { $(id).textContent = t(id); });
+  $('exerciseCarefulLabel').textContent = t('exerciseCareful');
+  $('exerciseSkip').textContent = t('warmupSkip');
+  $('exerciseStop').textContent = t('warmupStop');
+  var item = rehabExercise(exercise.id);
+  if (!item) return;
+  $('exerciseName').textContent = L(item.name);
+  $('exerciseDose').textContent = exerciseDoseText(item);
+  fillList('exerciseSteps', item.steps);
+  $('exerciseCareful').textContent = L(item.careful);
+
+  var timer = exercise.timer;
+  $('exerciseInfo').hidden = !!timer;
+  $('exerciseRun').hidden = !timer || timer.done;
+  $('exerciseDone').hidden = !timer || !timer.done;
+  if (!timer) return;
+  if (timer.done) {
+    $('exerciseDoneText').textContent = exerciseDoneText();
+    return;
+  }
+  var cue = exerciseCue(timer);
+  $('exerciseCue').textContent = cue ? L(cue) : t('exerciseRest');
+  $('exerciseCount').textContent = exerciseCountText(item, timer);
+  // Parts of a rep are a few seconds: "2" reads faster than "0:02".
+  $('exerciseClock').textContent = timer.left < 60 ? String(timer.left) : warmupClock(timer.left);
+  $('exerciseClock').classList.toggle('paused', timer.paused);
+  $('exercisePause').textContent = t(timer.paused ? 'warmupResume' : 'warmupPause');
+}
+
+// Ticks today's plan items this exercise belongs to: the one it was opened
+// from, or every stage due today that includes it. Null when none does.
+function tickPlanForExercise() {
+  if (!canSeePrivate(currentAccountState()) || plan.status !== 'ready') return null;
+  var matching = itemsDueOn(plan.items, plan.today).filter(function (item) {
+    if (exercise.planItem !== null) return item.id === exercise.planItem;
+    var stage = rehabStageOf(item);
+    return !!stage && exercisesOfStage(stage).indexOf(exercise.id) >= 0;
+  });
+  if (matching.length === 0) return null;
+  var fresh = matching.filter(function (item) { return plan.done.indexOf(item.id) < 0; });
+  if (fresh.length > 0) {
+    plan.done = plan.done.concat(fresh.map(function (item) { return item.id; }));
+    renderPlan();
+    Promise.all(fresh.map(function (item) { return planStore.setDone(item.id, plan.today, true); })).catch(function () {
+      plan.saveFailed = true;
+      return loadPlan();
+    }).then(loadCheckin);
+  }
+  return {already: fresh.length === 0, names: (fresh.length > 0 ? fresh : matching).map(planItemName)};
+}
+
+function exerciseStopTimer() {
+  clearInterval(exercise.interval);
+  exercise.interval = null;
+}
+
+// Moves the timer on, beeping when a set or a rest starts or it is all done.
+function exerciseSetTimer(timer) {
+  var before = exercise.timer;
+  exercise.timer = timer;
+  if (before && !before.done && (timer.done || timer.resting !== before.resting || timer.set !== before.set)) {
+    beep(exercise.audio);
+    if (timer.done) {
+      exerciseStopTimer();
+      exercise.ticked = tickPlanForExercise();
+    }
+  }
+  renderExercise();
+}
+
+function openExercise(id, planItem) {
+  exerciseStopTimer();
+  exercise.id = id;
+  exercise.planItem = planItem;
+  exercise.timer = null;
+  exercise.ticked = null;
+  $('exercisePic').innerHTML = exercisePicture(id);
+  renderExercise();
+  if (!$('exerciseDialog').open) $('exerciseDialog').showModal();
+  $('exerciseDialog').scrollTop = 0;
+}
+
+// The buttons under a rehab move, one per exercise it is made of.
+function exerciseLinks(move) {
+  var ids = exercisesOfMove(move);
+  if (ids.length === 0) return null;
+  var box = document.createElement('div');
+  box.className = 'exercise-links';
+  ids.forEach(function (id) {
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'link-btn';
+    button.dataset.exercise = id;
+    button.textContent = t('exerciseOpen').replace('{0}', L(rehabExercise(id).name));
+    box.appendChild(button);
+  });
+  return box;
+}
+
+document.addEventListener('click', function (e) {
+  var button = e.target.closest('[data-exercise]');
+  if (!button) return;
+  var row = button.closest('[data-plan-item]');
+  openExercise(button.dataset.exercise, row ? Number(row.dataset.planItem) : null);
+});
+
+$('exerciseStart').addEventListener('click', function () {
+  if (!exercise.audio) exercise.audio = makeAudio();
+  exercise.ticked = null;
+  exercise.timer = exerciseStart(exercise.id);
+  exerciseStopTimer();
+  exercise.interval = setInterval(function () { exerciseSetTimer(exerciseTick(exercise.timer)); }, 1000);
+  renderExercise();
+  $('exerciseDialog').scrollTop = 0;
+});
+$('exercisePause').addEventListener('click', function () { exerciseSetTimer(exerciseTogglePause(exercise.timer)); });
+$('exerciseSkip').addEventListener('click', function () { exerciseSetTimer(exerciseSkip(exercise.timer)); });
+
+function exerciseBackToStart() {
+  exerciseStopTimer();
+  exercise.timer = null;
+  renderExercise();
+}
+$('exerciseStop').addEventListener('click', exerciseBackToStart);
+$('exerciseAgain').addEventListener('click', exerciseBackToStart);
+$('exerciseClose').addEventListener('click', function () { $('exerciseDialog').close(); });
+// Escape closes the dialog too; either way the timer stops.
+$('exerciseDialog').addEventListener('close', exerciseBackToStart);
 
 // ---- Training load log ----
 var training = {entries: loadTrainingEntries(), problems: [], saved: false};
@@ -7110,7 +7443,7 @@ document.addEventListener('keydown', function (e) {
 // ---- Site search ----
 // The box opens from the magnifier button in the header, on every page.
 var SEARCH_ENTRIES = buildSearchEntries(T);
-var SEARCH_TYPE_KEYS = {feature: 'searchTypeFeature', injury: 'searchTypeInjury', topic: 'searchTypeTopic', city: 'searchTypeCity'};
+var SEARCH_TYPE_KEYS = {feature: 'searchTypeFeature', injury: 'searchTypeInjury', topic: 'searchTypeTopic', city: 'searchTypeCity', exercise: 'searchTypeExercise'};
 
 function renderSearch() {
   $('searchBtn').setAttribute('aria-label', t('searchOpen'));
@@ -7199,6 +7532,10 @@ function openSearchResult(entry) {
   $('searchInput').value = '';
   if (entry.view === 'display') {
     setDisplayPanelOpen(true);
+    return;
+  }
+  if (entry.type === 'exercise') {
+    openExercise(entry.exercise, null);
     return;
   }
   // Pages with a contents list open the section that holds the result.
@@ -8653,9 +8990,12 @@ function renderPlan() {
     if (stage) {
       var moves = document.createElement('ul');
       moves.className = 'plan-moves';
+      row.dataset.planItem = item.id;
       stage.moves.forEach(function (move) {
         var li = document.createElement('li');
         li.textContent = L(move);
+        var links = exerciseLinks(move);
+        if (links) li.appendChild(links);
         moves.appendChild(li);
       });
       row.appendChild(moves);
