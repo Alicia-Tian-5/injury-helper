@@ -33,6 +33,9 @@ var SEARCH_FEATURES = [
     words: ['医院', '挂号', '看病', '城市', '骨科', '运动医学', 'hospital', 'clinic', 'orthopedic', 'sports medicine', 'hôpital', 'больница', 'مستشفى']},
   {id: 'nearby', view: 'hospitals', anchor: 'hospitalsTitle', titleKey: 'hospitalsTitle', textKey: 'hospitalsIntro',
     words: ['附近', '地图', '急诊', '诊所', '药店', 'urgent care', 'emergency room', 'er', 'map', 'nearby', 'pharmacy']},
+  // Before the doctor visit card, so "appointment" finds the date first.
+  {id: 'followUp', view: 'log', anchor: 'followUpCard', titleKey: 'followUpTitle', textKey: 'followUpIntro',
+    words: ['复诊', '复查', '预约', '挂号时间', '下次看医生', 'follow-up', 'appointment', 'next visit', 'cita', 'rendez-vous', 'приём', 'موعد']},
   {id: 'doctorVisit', view: 'hospitals', anchor: 'dvCard', titleKey: 'dvTitle', textKey: 'dvIntro',
     words: ['看医生', '医生', '描述', '怎么说', '说不清', '就医', '问医生', 'doctor', 'describe', 'appointment', 'what to bring']},
   {id: 'checkin', view: 'log', anchor: 'checkinCard', titleKey: 'checkinTitle', textKey: 'checkinIntro',

@@ -14,6 +14,7 @@ const PAGE_FILES = [
   'chat.js',
   'recovery-log.js',
   'rehab-plan.js',
+  'follow-up.js',
   'return-to-sport.js',
   'risk-check.js',
   'warmup.js',

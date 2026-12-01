@@ -1,14 +1,15 @@
 // Backup and restore: the recovery log (with photos), the rehab plan and its
-// ticks, the training log and the days a warm-up was finished, in one file,
-// so they survive a new phone or cleared site data. A restore merges:
-// nothing already here is deleted, and nothing is added twice. Needs
-// recovery-log.js, rehab-plan.js and training-load.js. Backups made before
-// the training log and warm-up days were added still restore.
+// ticks, the training log, the days a warm-up was finished and the next
+// doctor visit, in one file, so they survive a new phone or cleared site
+// data. A restore merges: nothing already here is deleted, and nothing is
+// added twice. Needs recovery-log.js, rehab-plan.js, training-load.js and
+// follow-up.js. Backups made before the training log, warm-up days and
+// doctor visit were added still restore.
 
 var BACKUP_FORMAT = 'injury-helper-backup';
 var BACKUP_VERSION = 1;
 
-function makeBackup(entries, items, marks, now, training, warmupDays) {
+function makeBackup(entries, items, marks, now, training, warmupDays, followUp) {
   return {
     format: BACKUP_FORMAT,
     version: BACKUP_VERSION,
@@ -28,7 +29,8 @@ function makeBackup(entries, items, marks, now, training, warmupDays) {
     training: (training || []).map(function (session) {
       return {id: session.id, date: session.date, minutes: session.minutes, effort: session.effort, createdAt: session.createdAt};
     }),
-    warmupDays: (warmupDays || []).slice()
+    warmupDays: (warmupDays || []).slice(),
+    followUp: followUp ? Object.assign({}, followUp) : null
   };
 }
 
@@ -69,9 +71,11 @@ function readBackup(text) {
       backup.version !== BACKUP_VERSION || !isTime(backup.createdAt) ||
       !Array.isArray(backup.entries) || !Array.isArray(backup.items) || !Array.isArray(backup.done)) return null;
   if (!backup.entries.every(isBackupEntry) || !backup.items.every(isBackupItem)) return null;
-  // Older backups have no training log or warm-up days.
+  // Older backups have no training log, warm-up days or doctor visit.
   backup.training = backup.training === undefined ? [] : backup.training;
   backup.warmupDays = backup.warmupDays === undefined ? [] : backup.warmupDays;
+  backup.followUp = backup.followUp === undefined ? null : backup.followUp;
+  if (backup.followUp !== null && !isFollowUp(backup.followUp)) return null;
   if (!Array.isArray(backup.training) || !backup.training.every(isBackupSession)) return null;
   if (!Array.isArray(backup.warmupDays) || !backup.warmupDays.every(function (date) { return DATE_PATTERN.test(date); })) return null;
   var itemIds = backup.items.map(function (item) { return item.id; });
@@ -110,6 +114,8 @@ function mergeBackup(backup, current) {
     done: backup.done,
     training: training,
     warmupDays: warmupDays,
+    // A visit already here is newer than any in a backup, so it stays.
+    followUp: current.followUp ? null : backup.followUp || null,
     skipped: backup.entries.length - entries.length + items.filter(function (pair) { return pair.existingId !== null; }).length
   };
 }

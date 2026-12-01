@@ -17,6 +17,7 @@ body{margin:0;padding:16px;background:#fff;color:#1d2330;font:15px/1.5 -apple-sy
 <script src="chat.js"></script>
 <script src="recovery-log.js"></script>
 <script src="rehab-plan.js"></script>
+<script src="follow-up.js"></script>
 <script src="return-to-sport.js"></script>
 <script src="risk-check.js"></script>
 <script src="warmup.js"></script>
@@ -652,6 +653,66 @@ test('backup: keeps training sessions and warm-up days, and older backups withou
   old.training = [{id: 'x', date: 'soon', minutes: 60, effort: 5, createdAt: 1}];
   equal(readBackup(JSON.stringify(old)), null);
 });
+test('doctor visit: the form needs a date from today on; questions are one per line', function () {
+  var now = new Date(Date.UTC(2026, 10, 30));
+  var visit = followUpFromForm({date: '2026-12-03', time: '09:30', place: '  City Hospital ', questions: 'When can I jog?\n\n Brace? '}, now);
+  equal(visit.place, 'City Hospital');
+  equal(followUpProblems(visit, '2026-11-30').length, 0);
+  equal(followUpQuestionList(visit).join('|'), 'When can I jog?|Brace?');
+  equal(followUpProblems(followUpFromForm({date: ''}, now), '2026-11-30')[0].problem, 'missing');
+  equal(followUpProblems(followUpFromForm({date: '2026-11-29'}, now), '2026-11-30')[0].problem, 'past');
+  equal(followUpProblems(followUpFromForm({date: '2026-11-30', time: '25:00'}, now), '2026-11-30')[0].field, 'time');
+  equal(followUpProblems(followUpFromForm({date: '2026-12-01', questions: new Array(502).join('x')}, now), '2026-11-30')[0].field, 'questions');
+  // A visit saved earlier stays valid after its day has passed.
+  equal(isFollowUp(Object.assign({}, visit, {date: '2026-01-01'})), true);
+  equal(isFollowUp({date: '2026-12-03'}), false);
+});
+test('doctor visit: the home page shows it from a week before until the day', function () {
+  var visit = {date: '2026-12-07', time: '', place: '', questions: '', createdAt: 1};
+  equal(followUpIsSoon(visit, '2026-11-29'), false);
+  equal(followUpIsSoon(visit, '2026-11-30'), true);
+  equal(followUpDaysLeft(visit, '2026-11-30'), 7);
+  equal(followUpIsSoon(visit, '2026-12-07'), true);
+  equal(followUpIsSoon(visit, '2026-12-08'), false);
+  equal(followUpDaysLeft(visit, '2026-12-08'), -1);
+  equal(followUpIsSoon(null, '2026-12-01'), false);
+  // Across the start of summer time the days still count whole.
+  equal(daysBetween('2026-03-07', '2026-03-09'), 2);
+});
+test('record reminder: only for someone who wrote in the last two weeks and not today', function () {
+  equal(needsRecordToday([], '2026-11-30'), false);
+  equal(needsRecordToday([{date: '2026-11-29'}], '2026-11-30'), true);
+  equal(needsRecordToday([{date: '2026-11-29'}, {date: '2026-11-30'}], '2026-11-30'), false);
+  equal(needsRecordToday([{date: '2026-11-17'}], '2026-11-30'), true);
+  equal(needsRecordToday([{date: '2026-11-16'}], '2026-11-30'), false);
+});
+test('doctor visit calendar: reminders at 8 pm the evening before and 8 am that day', function () {
+  var now = new Date(Date.UTC(2026, 10, 30));
+  var timed = followUpCalendar({date: '2026-12-03', time: '09:30', place: 'City, sports', questions: 'Jog?', createdAt: 7}, 'Doctor visit', now);
+  equal(timed.indexOf('DTSTART:20261203T093000') > 0, true);
+  // 9:30 minus 13 h 30 min is 8 pm the day before; minus 90 min is 8 am.
+  equal(timed.indexOf('TRIGGER:-PT810M') > 0 && timed.indexOf('TRIGGER:-PT90M') > 0, true);
+  equal(timed.indexOf('SUMMARY:Doctor visit: City\\, sports') > 0, true);
+  equal(timed.indexOf('DESCRIPTION:- Jog?') > 0, true);
+  var early = followUpCalendar({date: '2026-12-03', time: '08:00', place: '', questions: '', createdAt: 7}, 'Doctor visit', now);
+  equal(early.indexOf('TRIGGER:-PT60M') > 0, true);
+  var allDay = followUpCalendar({date: '2026-12-03', time: '', place: '', questions: '', createdAt: 7}, 'Doctor visit', now);
+  equal(allDay.indexOf('DTSTART;VALUE=DATE:20261203') > 0 && allDay.indexOf('DTEND;VALUE=DATE:20261204') > 0, true);
+  equal(allDay.indexOf('TRIGGER:-PT240M') > 0 && allDay.indexOf('TRIGGER:PT480M') > 0, true);
+});
+test('backup: keeps the doctor visit; one already on this device stays, and older backups without one restore', function () {
+  var visit = {date: '2026-12-03', time: '', place: 'City', questions: '', createdAt: 9};
+  var text = JSON.stringify(makeBackup([], [], [], new Date(1), [], [], visit));
+  var backup = readBackup(text);
+  equal(backup.followUp.place, 'City');
+  equal(mergeBackup(backup, {entries: [], items: [], training: [], warmupDays: [], followUp: null}).followUp.place, 'City');
+  equal(mergeBackup(backup, {entries: [], items: [], training: [], warmupDays: [], followUp: visit}).followUp, null);
+  var old = JSON.parse(text);
+  delete old.followUp;
+  equal(readBackup(JSON.stringify(old)).followUp, null);
+  old.followUp = {date: 'soon'};
+  equal(readBackup(JSON.stringify(old)), null);
+});
 test('ice timer: counts down from the end time, pauses, and finishing starts an hour of rest', function () {
   var start = Date.UTC(2026, 10, 29, 6, 0);
   var state = iceStart(iceEmpty(), 15, start);
@@ -1237,7 +1298,7 @@ function testSpanishSwitch() {
         equal(shown('learnMenu') + ' ' + shown('weatherCard') + ' ' + shown('warmupCard') + ' ' + shown('learnBack'), 'false true false true');
         go('learn');
         equal(shown('learnMenu') + ' ' + shown('weatherCard'), 'true false');
-        equal(doc.querySelectorAll('#logMenu a').length, 7);
+        equal(doc.querySelectorAll('#logMenu a').length, 8);
         equal(doc.querySelectorAll('#comfortMenu a').length, 4);
         equal(doc.querySelectorAll('#hospitalsMenu a').length, 3);
         go('hospitals/city');
@@ -1350,6 +1411,8 @@ function testSpanishSwitch() {
       test('search: a rehab exercise is found by everyday words and opens its card', function () {
         var entries = page.buildSearchEntries(page.T);
         function keys(query, code) { return page.searchSite(query, code || 'zh', entries).map(function (e) { return e.key; }); }
+        equal(keys('复诊')[0], 'feature-followUp');
+        equal(keys('appointment', 'en')[0], 'feature-followUp');
         equal(keys('提踵')[0], 'exercise-heelRaises');
         equal(keys('踮脚')[0], 'exercise-heelRaises');
         equal(keys('wall sit', 'en')[0], 'exercise-wallSit');

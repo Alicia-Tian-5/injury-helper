@@ -238,6 +238,14 @@ h1 a{color:var(--acc)}
 .plan-moves li{margin:2px 0}
 .home-today{display:block;text-decoration:none;color:var(--text);border-inline-start:4px solid var(--acc);margin:0 0 12px}
 .home-today strong{color:var(--acc)}
+.follow-up-when{font-size:18px;margin:4px 0}
+.follow-up-left{color:var(--acc);font-weight:600;white-space:nowrap}
+.follow-up-past{background:var(--yellow-soft);border-radius:6px;padding:8px 12px;margin:10px 0}
+.follow-up-past p{margin:0 0 8px}
+.follow-up-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.follow-up-actions .primary{width:auto;flex:1 1 180px}
+.follow-up-actions .secondary{flex:0 1 auto;min-height:44px}
+.follow-up-prepare{display:inline-block;margin-top:8px;padding:6px 0;color:var(--acc)}
 .translated-note{margin:0;padding:6px 16px;background:var(--tint);color:var(--muted);border-bottom:1px solid var(--line);font-size:14px;text-align:center}
 .offline-banner{margin:0;padding:10px 16px;background:var(--yellow-soft);color:var(--text);border-bottom:1px solid var(--yellow);font-size:15px;text-align:center}
 .install{border-inline-start:4px solid var(--acc);margin:0 0 18px}
@@ -682,6 +690,8 @@ h1 a{text-decoration:none}
 
 <div class="view" id="view-home" hidden>
   <a class="card home-today" id="homeToday" href="#log/plan" hidden></a>
+  <a class="card home-today" id="homeFollowUp" href="#log/visit" hidden></a>
+  <a class="card home-today" id="homeRecord" href="#log/today" hidden></a>
   <section class="cover">
     <div id="coverSlides" aria-hidden="true"></div>
     <div class="cover-veil"></div>
@@ -1105,6 +1115,41 @@ h1 a{text-decoration:none}
       <p class="success" id="calendarDone" role="status" hidden></p>
     </div>
   </section>
+  <section class="card follow-up" id="followUpCard">
+    <h2 id="followUpTitle"></h2>
+    <p class="muted" id="followUpIntro"></p>
+    <div id="followUpShow" hidden>
+      <p class="follow-up-when"><strong id="followUpWhen"></strong> <span class="follow-up-left" id="followUpLeft"></span></p>
+      <p id="followUpPlace"></p>
+      <div id="followUpAsk">
+        <h3 id="followUpQuestionsTitle"></h3>
+        <ul class="points" id="followUpQuestionList"></ul>
+      </div>
+      <div class="follow-up-past" id="followUpPast" role="status" hidden>
+        <p id="followUpPastText"></p>
+        <div class="plan-buttons"><button type="button" class="primary" id="followUpWent"></button><button type="button" class="secondary" id="followUpReschedule"></button></div>
+      </div>
+      <div class="follow-up-actions" id="followUpActions">
+        <button type="button" class="primary" id="followUpCalendarBtn"></button>
+        <button type="button" class="secondary" id="followUpEdit"></button>
+        <button type="button" class="secondary" id="followUpDelete"></button>
+      </div>
+      <p class="success" id="followUpCalendarDone" role="status" hidden></p>
+      <a class="follow-up-prepare" href="#hospitals/doctor" id="followUpPrepare"></a>
+    </div>
+    <button type="button" class="secondary" id="followUpAdd"></button>
+    <form class="plan-form" id="followUpForm" novalidate hidden>
+      <div class="plan-dates">
+        <label class="field"><span id="followUpDateLabel"></span><input type="date" id="followUpDate"></label>
+        <label class="field"><span id="followUpTimeLabel"></span><input type="time" id="followUpTime"></label>
+      </div>
+      <label class="field"><span id="followUpPlaceLabel"></span><input id="followUpPlaceInput" maxlength="80"></label>
+      <label class="field"><span id="followUpQuestionsLabel"></span><textarea id="followUpQuestions" rows="3" maxlength="500"></textarea></label>
+      <div class="plan-buttons"><button type="submit" class="primary" id="followUpSave"></button><button type="button" class="secondary" id="followUpCancel"></button></div>
+    </form>
+    <p class="error" id="followUpError" role="alert" hidden></p>
+    <p class="success" id="followUpSaved" role="status" hidden></p>
+  </section>
   <section class="card checkin" id="checkinCard">
     <h2 id="checkinTitle"></h2>
     <p class="muted" id="checkinIntro"></p>
@@ -1291,6 +1336,7 @@ h1 a{text-decoration:none}
 <script src="knowledge.js"></script>
 <script src="city-hospitals.js"></script>
 <script src="rehab-plan.js"></script>
+<script src="follow-up.js"></script>
 <script src="return-to-sport.js"></script>
 <script src="risk-check.js"></script>
 <script src="warmup.js"></script>
@@ -1937,7 +1983,49 @@ var T = {
     exerciseAlreadyTicked: 'Today\'s rehab plan is already ticked: {0}',
     exerciseTickHint: 'Add this stage to your rehab plan (in the recovery log), and finishing a follow-along will tick it off for you.',
     exerciseAgain: 'Do it again',
-    searchExerciseText: 'Rehab exercise with a picture and a follow-along'
+    searchExerciseText: 'Rehab exercise with a picture and a follow-along',
+    followUpTitle: 'Next doctor visit',
+    followUpIntro: 'Write down your next appointment. The home page reminds you a week before, and you can add it to your phone\'s calendar.',
+    menuVisit: 'Date, place and what to ask',
+    followUpAdd: 'Add my next visit',
+    followUpDateLabel: 'Date',
+    followUpTimeLabel: 'Time (optional)',
+    followUpPlaceLabel: 'Hospital and department (optional)',
+    followUpPlacePlaceholder: 'e.g. City Hospital, sports medicine',
+    followUpQuestionsLabel: 'What I want to ask (optional, one per line)',
+    followUpQuestionsPlaceholder: 'e.g. When can I start jogging?',
+    followUpSave: 'Save',
+    followUpCancel: 'Cancel',
+    followUpProblemDate: 'Choose the date of the visit.',
+    followUpProblemPast: 'Choose today or a later date.',
+    followUpProblemTime: 'The time is not valid.',
+    followUpProblemLong: 'Shorten the hospital name or the questions.',
+    followUpSaveFailed: 'Could not save on this device. Check that the browser allows this site to store data.',
+    followUpSavedMsg: 'Saved.',
+    followUpWhen: 'Next visit: {0}',
+    followUpDaysLeft: 'in {0} days',
+    followUpTomorrow: 'tomorrow',
+    followUpToday: 'today',
+    followUpQuestionsTitle: 'To ask the doctor',
+    followUpCalendarBtn: 'Add to my phone calendar',
+    followUpCalendarDone: 'Calendar file downloaded. Open it to add the visit, with reminders the evening before and that morning.',
+    followUpEdit: 'Change',
+    followUpDelete: 'Delete',
+    followUpDeleteConfirm: 'Delete this visit?',
+    followUpPrepare: 'Get ready: describe how it feels',
+    followUpPast: 'The visit on {0} has passed. Did you go?',
+    followUpWent: 'Yes, add the next one',
+    followUpReschedule: 'Change the date',
+    followUpEventTitle: 'Doctor visit',
+    homeVisitSoon: 'Doctor visit in {0} days · {1}',
+    homeVisitTomorrow: 'Doctor visit tomorrow · {1}',
+    homeVisitToday: 'Doctor visit today',
+    homeVisitQuestions: 'Questions to ask: {0}',
+    homeVisitGo: 'See the details',
+    homeRecord: 'You have not recorded today\'s pain and mood yet',
+    homeRecordGo: 'Write a record',
+    reportVisit: 'Next visit: {0}',
+    reportQuestions: 'Questions for the doctor'
   },
   // Spanish: written by Claude, not yet checked by a Spanish speaker.
   es: {
@@ -2565,7 +2653,49 @@ var T = {
     exerciseAlreadyTicked: 'El plan de rehabilitación de hoy ya está marcado: {0}',
     exerciseTickHint: 'Añade esta etapa a tu plan de rehabilitación (en el registro de recuperación) y, al terminar un ejercicio guiado, se marcará sola.',
     exerciseAgain: 'Hacerlo otra vez',
-    searchExerciseText: 'Ejercicio de rehabilitación con imagen y guía paso a paso'
+    searchExerciseText: 'Ejercicio de rehabilitación con imagen y guía paso a paso',
+    followUpTitle: 'Próxima cita médica',
+    followUpIntro: 'Anota tu próxima cita. La página de inicio te lo recuerda una semana antes, y puedes añadirla al calendario del móvil.',
+    menuVisit: 'Fecha, lugar y qué preguntar',
+    followUpAdd: 'Anotar mi próxima cita',
+    followUpDateLabel: 'Fecha',
+    followUpTimeLabel: 'Hora (opcional)',
+    followUpPlaceLabel: 'Hospital y servicio (opcional)',
+    followUpPlacePlaceholder: 'p. ej. Hospital Central, medicina deportiva',
+    followUpQuestionsLabel: 'Qué quiero preguntar (opcional, una pregunta por línea)',
+    followUpQuestionsPlaceholder: 'p. ej. ¿Cuándo puedo empezar a trotar?',
+    followUpSave: 'Guardar',
+    followUpCancel: 'Cancelar',
+    followUpProblemDate: 'Elige la fecha de la cita.',
+    followUpProblemPast: 'Elige hoy o una fecha posterior.',
+    followUpProblemTime: 'La hora no es válida.',
+    followUpProblemLong: 'Acorta el nombre del hospital o las preguntas.',
+    followUpSaveFailed: 'No se pudo guardar en este dispositivo. Comprueba que el navegador permite a esta web guardar datos.',
+    followUpSavedMsg: 'Guardado.',
+    followUpWhen: 'Próxima cita: {0}',
+    followUpDaysLeft: 'dentro de {0} días',
+    followUpTomorrow: 'mañana',
+    followUpToday: 'hoy',
+    followUpQuestionsTitle: 'Para preguntar al médico',
+    followUpCalendarBtn: 'Añadir al calendario del móvil',
+    followUpCalendarDone: 'Archivo de calendario descargado. Ábrelo para añadir la cita, con avisos la tarde anterior y esa mañana.',
+    followUpEdit: 'Cambiar',
+    followUpDelete: 'Borrar',
+    followUpDeleteConfirm: '¿Borrar esta cita?',
+    followUpPrepare: 'Prepárate: describe cómo se siente',
+    followUpPast: 'La cita del {0} ya pasó. ¿Fuiste?',
+    followUpWent: 'Sí, anotar la siguiente',
+    followUpReschedule: 'Cambiar la fecha',
+    followUpEventTitle: 'Cita médica',
+    homeVisitSoon: 'Cita médica dentro de {0} días · {1}',
+    homeVisitTomorrow: 'Cita médica mañana · {1}',
+    homeVisitToday: 'Cita médica hoy',
+    homeVisitQuestions: 'Preguntas para hacer: {0}',
+    homeVisitGo: 'Ver los detalles',
+    homeRecord: 'Aún no has anotado el dolor y el ánimo de hoy',
+    homeRecordGo: 'Escribir un registro',
+    reportVisit: 'Próxima cita: {0}',
+    reportQuestions: 'Preguntas para el médico'
   },
   // French: written by Claude, not yet checked by a French speaker.
   fr: {
@@ -3193,7 +3323,49 @@ var T = {
     exerciseAlreadyTicked: 'Le programme de rééducation du jour est déjà coché : {0}',
     exerciseTickHint: 'Ajoute cette étape à ton programme de rééducation (dans le journal de récupération), et finir un exercice guidé la cochera pour toi.',
     exerciseAgain: 'Recommencer',
-    searchExerciseText: 'Exercice de rééducation avec image et guidage pas à pas'
+    searchExerciseText: 'Exercice de rééducation avec image et guidage pas à pas',
+    followUpTitle: 'Prochain rendez-vous médical',
+    followUpIntro: 'Note ton prochain rendez-vous. La page d’accueil te le rappelle une semaine avant, et tu peux l’ajouter au calendrier de ton téléphone.',
+    menuVisit: 'Date, lieu et questions à poser',
+    followUpAdd: 'Noter mon prochain rendez-vous',
+    followUpDateLabel: 'Date',
+    followUpTimeLabel: 'Heure (facultatif)',
+    followUpPlaceLabel: 'Hôpital et service (facultatif)',
+    followUpPlacePlaceholder: 'p. ex. Hôpital central, médecine du sport',
+    followUpQuestionsLabel: 'Ce que je veux demander (facultatif, une question par ligne)',
+    followUpQuestionsPlaceholder: 'p. ex. Quand puis-je reprendre le footing ?',
+    followUpSave: 'Enregistrer',
+    followUpCancel: 'Annuler',
+    followUpProblemDate: 'Choisis la date du rendez-vous.',
+    followUpProblemPast: 'Choisis aujourd’hui ou une date plus tard.',
+    followUpProblemTime: 'L’heure n’est pas valide.',
+    followUpProblemLong: 'Raccourcis le nom de l’hôpital ou les questions.',
+    followUpSaveFailed: 'Impossible d’enregistrer sur cet appareil. Vérifie que le navigateur autorise ce site à stocker des données.',
+    followUpSavedMsg: 'Enregistré.',
+    followUpWhen: 'Prochain rendez-vous : {0}',
+    followUpDaysLeft: 'dans {0} jours',
+    followUpTomorrow: 'demain',
+    followUpToday: 'aujourd’hui',
+    followUpQuestionsTitle: 'À demander au médecin',
+    followUpCalendarBtn: 'Ajouter au calendrier du téléphone',
+    followUpCalendarDone: 'Fichier de calendrier téléchargé. Ouvre-le pour ajouter le rendez-vous, avec des rappels la veille au soir et le matin même.',
+    followUpEdit: 'Modifier',
+    followUpDelete: 'Supprimer',
+    followUpDeleteConfirm: 'Supprimer ce rendez-vous ?',
+    followUpPrepare: 'Se préparer : décrire ce que tu ressens',
+    followUpPast: 'Le rendez-vous du {0} est passé. Y es-tu allé ?',
+    followUpWent: 'Oui, noter le suivant',
+    followUpReschedule: 'Changer la date',
+    followUpEventTitle: 'Rendez-vous médical',
+    homeVisitSoon: 'Rendez-vous médical dans {0} jours · {1}',
+    homeVisitTomorrow: 'Rendez-vous médical demain · {1}',
+    homeVisitToday: 'Rendez-vous médical aujourd’hui',
+    homeVisitQuestions: 'Questions à poser : {0}',
+    homeVisitGo: 'Voir les détails',
+    homeRecord: 'Tu n’as pas encore noté la douleur et l’humeur d’aujourd’hui',
+    homeRecordGo: 'Écrire une note',
+    reportVisit: 'Prochain rendez-vous : {0}',
+    reportQuestions: 'Questions pour le médecin'
   },
   // Russian: written by Claude, not yet checked by a Russian speaker.
   ru: {
@@ -3821,7 +3993,49 @@ var T = {
     exerciseAlreadyTicked: 'В плане на сегодня уже отмечено: {0}',
     exerciseTickHint: 'Добавь этот этап в план реабилитации (в дневнике восстановления), и после упражнения по шагам он отметится сам.',
     exerciseAgain: 'Ещё раз',
-    searchExerciseText: 'Упражнение для реабилитации с картинкой и подсказками по шагам'
+    searchExerciseText: 'Упражнение для реабилитации с картинкой и подсказками по шагам',
+    followUpTitle: 'Следующий приём у врача',
+    followUpIntro: 'Запиши следующий приём. Главная страница напомнит за неделю, а ещё его можно добавить в календарь телефона.',
+    menuVisit: 'Дата, место и вопросы',
+    followUpAdd: 'Записать следующий приём',
+    followUpDateLabel: 'Дата',
+    followUpTimeLabel: 'Время (необязательно)',
+    followUpPlaceLabel: 'Больница и отделение (необязательно)',
+    followUpPlacePlaceholder: 'например, Городская больница, спортивная медицина',
+    followUpQuestionsLabel: 'Что я хочу спросить (необязательно, по вопросу в строке)',
+    followUpQuestionsPlaceholder: 'например, Когда можно начать бегать?',
+    followUpSave: 'Сохранить',
+    followUpCancel: 'Отмена',
+    followUpProblemDate: 'Выбери дату приёма.',
+    followUpProblemPast: 'Выбери сегодня или более позднюю дату.',
+    followUpProblemTime: 'Неверное время.',
+    followUpProblemLong: 'Сократи название больницы или вопросы.',
+    followUpSaveFailed: 'Не удалось сохранить на этом устройстве. Проверь, разрешает ли браузер этому сайту хранить данные.',
+    followUpSavedMsg: 'Сохранено.',
+    followUpWhen: 'Следующий приём: {0}',
+    followUpDaysLeft: 'через {0} дн.',
+    followUpTomorrow: 'завтра',
+    followUpToday: 'сегодня',
+    followUpQuestionsTitle: 'Спросить у врача',
+    followUpCalendarBtn: 'Добавить в календарь телефона',
+    followUpCalendarDone: 'Файл календаря скачан. Открой его, чтобы добавить приём с напоминаниями накануне вечером и утром в тот день.',
+    followUpEdit: 'Изменить',
+    followUpDelete: 'Удалить',
+    followUpDeleteConfirm: 'Удалить этот приём?',
+    followUpPrepare: 'Подготовиться: описать ощущения',
+    followUpPast: 'Приём {0} уже прошёл. Ты сходил(а)?',
+    followUpWent: 'Да, записать следующий',
+    followUpReschedule: 'Изменить дату',
+    followUpEventTitle: 'Приём у врача',
+    homeVisitSoon: 'Приём у врача через {0} дн. · {1}',
+    homeVisitTomorrow: 'Приём у врача завтра · {1}',
+    homeVisitToday: 'Приём у врача сегодня',
+    homeVisitQuestions: 'Вопросов к врачу: {0}',
+    homeVisitGo: 'Подробнее',
+    homeRecord: 'Ты ещё не записал(а) боль и настроение за сегодня',
+    homeRecordGo: 'Написать запись',
+    reportVisit: 'Следующий приём: {0}',
+    reportQuestions: 'Вопросы к врачу'
   },
   // Arabic: written by Claude, not yet checked by an Arabic speaker. The page
   // reads right to left in Arabic (see isRightToLeft).
@@ -4450,7 +4664,49 @@ var T = {
     exerciseAlreadyTicked: 'خطة التأهيل لليوم عليها علامة بالفعل: {0}',
     exerciseTickHint: 'أضف هذه المرحلة إلى خطة التأهيل (في سجل التعافي)، وعند إنهاء تمرين موجَّه ستوضع العلامة تلقائيًا.',
     exerciseAgain: 'كرّره مرة أخرى',
-    searchExerciseText: 'تمرين تأهيل مع صورة وإرشاد خطوة بخطوة'
+    searchExerciseText: 'تمرين تأهيل مع صورة وإرشاد خطوة بخطوة',
+    followUpTitle: 'الموعد القادم مع الطبيب',
+    followUpIntro: 'سجّل موعدك القادم. ستذكّرك الصفحة الرئيسية قبله بأسبوع، ويمكنك إضافته إلى تقويم هاتفك.',
+    menuVisit: 'التاريخ والمكان وما تريد أن تسأل عنه',
+    followUpAdd: 'سجّل موعدي القادم',
+    followUpDateLabel: 'التاريخ',
+    followUpTimeLabel: 'الوقت (اختياري)',
+    followUpPlaceLabel: 'المستشفى والقسم (اختياري)',
+    followUpPlacePlaceholder: 'مثلًا: المستشفى المركزي، الطب الرياضي',
+    followUpQuestionsLabel: 'ما أريد أن أسأل عنه (اختياري، سؤال في كل سطر)',
+    followUpQuestionsPlaceholder: 'مثلًا: متى يمكنني أن أبدأ الهرولة؟',
+    followUpSave: 'حفظ',
+    followUpCancel: 'إلغاء',
+    followUpProblemDate: 'اختر تاريخ الموعد.',
+    followUpProblemPast: 'اختر اليوم أو تاريخًا لاحقًا.',
+    followUpProblemTime: 'الوقت غير صحيح.',
+    followUpProblemLong: 'اختصر اسم المستشفى أو الأسئلة.',
+    followUpSaveFailed: 'تعذّر الحفظ على هذا الجهاز. تأكد أن المتصفح يسمح لهذا الموقع بتخزين البيانات.',
+    followUpSavedMsg: 'تم الحفظ.',
+    followUpWhen: 'الموعد القادم: {0}',
+    followUpDaysLeft: 'بعد {0} أيام',
+    followUpTomorrow: 'غدًا',
+    followUpToday: 'اليوم',
+    followUpQuestionsTitle: 'لأسأل الطبيب',
+    followUpCalendarBtn: 'أضف إلى تقويم الهاتف',
+    followUpCalendarDone: 'تم تنزيل ملف التقويم. افتحه لإضافة الموعد، مع تذكير في مساء اليوم السابق وفي صباح يوم الموعد.',
+    followUpEdit: 'تعديل',
+    followUpDelete: 'حذف',
+    followUpDeleteConfirm: 'هل تريد حذف هذا الموعد؟',
+    followUpPrepare: 'استعد: صف ما تشعر به',
+    followUpPast: 'مرّ موعد {0}. هل ذهبت؟',
+    followUpWent: 'نعم، سجّل الموعد التالي',
+    followUpReschedule: 'غيّر التاريخ',
+    followUpEventTitle: 'موعد مع الطبيب',
+    homeVisitSoon: 'موعد مع الطبيب بعد {0} أيام · {1}',
+    homeVisitTomorrow: 'موعد مع الطبيب غدًا · {1}',
+    homeVisitToday: 'موعد مع الطبيب اليوم',
+    homeVisitQuestions: 'أسئلة للطبيب: {0}',
+    homeVisitGo: 'عرض التفاصيل',
+    homeRecord: 'لم تسجّل ألم اليوم ومزاجك بعد',
+    homeRecordGo: 'اكتب سجلًا',
+    reportVisit: 'الموعد القادم: {0}',
+    reportQuestions: 'أسئلة للطبيب'
   },
   zh: {
     title: '运动损伤急救助手',
@@ -5076,7 +5332,49 @@ var T = {
     exerciseAlreadyTicked: '今天的康复计划已经打过勾了：{0}',
     exerciseTickHint: '把这个阶段加进康复计划（在康复记录里），以后做完跟练会自动打勾。',
     exerciseAgain: '再做一次',
-    searchExerciseText: '带图的康复动作，可以跟着做'
+    searchExerciseText: '带图的康复动作，可以跟着做',
+    followUpTitle: '复诊',
+    followUpIntro: '记下下次复诊的时间。提前一周首页会提醒你，也可以加到手机日历。',
+    menuVisit: '日期、地点和想问的问题',
+    followUpAdd: '记下复诊日期',
+    followUpDateLabel: '复诊日期',
+    followUpTimeLabel: '时间（可不填）',
+    followUpPlaceLabel: '医院和科室（可不填）',
+    followUpPlacePlaceholder: '比如：市一院 运动医学科',
+    followUpQuestionsLabel: '想问医生的问题（可不填，一行一个）',
+    followUpQuestionsPlaceholder: '比如：什么时候可以开始慢跑？',
+    followUpSave: '保存',
+    followUpCancel: '取消',
+    followUpProblemDate: '请选复诊日期。',
+    followUpProblemPast: '请选今天或以后的日期。',
+    followUpProblemTime: '时间不对。',
+    followUpProblemLong: '医院名称或问题太长了，请写短一点。',
+    followUpSaveFailed: '没能保存在这台设备上。请检查浏览器是否允许这个网站存数据。',
+    followUpSavedMsg: '已保存。',
+    followUpWhen: '下次复诊：{0}',
+    followUpDaysLeft: '还有 {0} 天',
+    followUpTomorrow: '就是明天',
+    followUpToday: '就是今天',
+    followUpQuestionsTitle: '想问医生的问题',
+    followUpCalendarBtn: '加到手机日历',
+    followUpCalendarDone: '日历文件已下载。打开它就能加上复诊，前一天晚上和当天早上会提醒你。',
+    followUpEdit: '修改',
+    followUpDelete: '删除',
+    followUpDeleteConfirm: '删除这次复诊？',
+    followUpPrepare: '看医生前准备：整理受伤的感觉',
+    followUpPast: '{0}的复诊已经过了。复诊去了吗？',
+    followUpWent: '去了，记下一次',
+    followUpReschedule: '改日期',
+    followUpEventTitle: '复诊',
+    homeVisitSoon: '还有 {0} 天复诊 · {1}',
+    homeVisitTomorrow: '明天复诊 · {1}',
+    homeVisitToday: '今天复诊',
+    homeVisitQuestions: '有 {0} 个问题要问医生',
+    homeVisitGo: '查看详情',
+    homeRecord: '今天还没记疼痛和心情',
+    homeRecordGo: '去写一条',
+    reportVisit: '下次复诊：{0}',
+    reportQuestions: '想问医生的问题'
   }
 };
 
@@ -6429,6 +6727,7 @@ function renderAll() {
   renderInstall();
   renderOffline();
   renderPlan();
+  renderFollowUp();
   renderLog();
   renderReturnToSport();
   renderRiskCheck();
@@ -7648,6 +7947,7 @@ var PAGE_SECTIONS = {
     return [
       {title: t('logDailyTitle'), items: [
         sectionItem('plan', ['planCard'], 'planTitle', 'menuPlan'),
+        sectionItem('visit', ['followUpCard'], 'followUpTitle', 'menuVisit'),
         sectionItem('checkin', ['checkinCard'], 'checkinTitle', 'menuCheckin'),
         sectionItem('today', ['logFormCard'], 'logTitle', 'menuToday'),
         sectionItem('records', ['logListCard'], 'logListTitle', 'menuRecords')]},
@@ -8352,6 +8652,9 @@ $('caseForm').addEventListener('submit', function (e) {
 // Declared up here because the first renderAll() runs before the plan code below.
 var plan = {status: 'loading', items: [], done: [], today: logDateString(new Date()), formOpen: false, editing: null,
   saving: false, saved: false, problems: [], saveFailed: false, calendarDone: false};
+// The next doctor visit. `editing` keeps the visit's createdAt, so its
+// calendar event is updated rather than added twice.
+var followUp = {visit: loadFollowUp(), formOpen: false, editing: false, problems: [], saveFailed: false, saved: false, calendarDone: false};
 // Firebase's answer about who is signed in comes later (firebase-account.js).
 var account = {status: 'loading', user: null, mode: 'signIn', busy: false, problems: [], error: null, done: null,
   expired: false, signingOut: false};
@@ -8448,6 +8751,7 @@ function renderLog() {
   renderPainTrend();
   renderReportCard();
   renderBackupCard();
+  renderHomeReminders();
 }
 
 var TREND_CLASSES = {painRest: 'trend-rest', painExercise: 'trend-exercise', mood: 'trend-mood'};
@@ -8601,6 +8905,7 @@ function drawReport(sheet, data) {
   }
   add(sheet, 'h2', t('reportHeading')).id = 'reportHeading';
   add(sheet, 'p', t('reportRange').replace('{0}', formatLogDate(data.from)).replace('{1}', formatLogDate(data.to)), 'report-range');
+  if (data.followUp) add(sheet, 'p', t('reportVisit').replace('{0}', followUpDateText(data.followUp)), 'report-range');
   add(sheet, 'p', t('reportNote').replace('{0}', t('title')), 'muted');
 
   add(sheet, 'h3', t('reportPain'));
@@ -8640,6 +8945,13 @@ function drawReport(sheet, data) {
       img.alt = t('logPhotoAlt');
     }
   });
+
+  var questions = data.followUp ? followUpQuestionList(data.followUp) : [];
+  if (questions.length > 0) {
+    add(sheet, 'h3', t('reportQuestions'));
+    var asks = add(sheet, 'ol', '', 'points');
+    questions.forEach(function (question) { add(asks, 'li', question); });
+  }
 }
 
 $('reportLang').addEventListener('change', function () { report.language = $('reportLang').value; });
@@ -8654,6 +8966,8 @@ $('reportMake').addEventListener('click', function () {
       report.empty = true;
       return;
     }
+    var visit = followUp.visit;
+    data.followUp = visit && followUpDaysLeft(visit, today) >= 0 ? visit : null;
     var code = report.language || lang;
     var sheet = $('reportSheet');
     sheet.innerHTML = '';
@@ -8711,11 +9025,11 @@ $('backupMake').addEventListener('click', function () {
   backup.pending = null;
   readAllRecords().then(function (results) {
     var warmupDays = loadWarmupDays();
-    if (results[0].length === 0 && results[1].length === 0 && training.entries.length === 0 && warmupDays.length === 0) {
+    if (results[0].length === 0 && results[1].length === 0 && training.entries.length === 0 && warmupDays.length === 0 && !followUp.visit) {
       backup.empty = true;
       return;
     }
-    var text = JSON.stringify(makeBackup(results[0], results[1], results[2], new Date(), training.entries, warmupDays));
+    var text = JSON.stringify(makeBackup(results[0], results[1], results[2], new Date(), training.entries, warmupDays, followUp.visit));
     var link = document.createElement('a');
     link.href = URL.createObjectURL(new Blob([text], {type: 'application/json'}));
     link.download = backupFileName(logDateString(new Date()));
@@ -8753,7 +9067,8 @@ $('backupConfirmYes').addEventListener('click', function () {
   backup.busy = true;
   renderBackupCard();
   readAllRecords().then(function (results) {
-    var merge = mergeBackup(backup.pending, {entries: results[0], items: results[1], training: training.entries, warmupDays: loadWarmupDays()});
+    var merge = mergeBackup(backup.pending, {entries: results[0], items: results[1], training: training.entries,
+      warmupDays: loadWarmupDays(), followUp: followUp.visit});
     return planStore.restore(merge.items, merge.done).then(function () {
       return logStore.addAll(merge.entries);
     }).then(function () {
@@ -8762,6 +9077,11 @@ $('backupConfirmYes').addEventListener('click', function () {
       if (!saveTrainingEntries(sessions) || !saveWarmupDays(loadWarmupDays().concat(merge.warmupDays))) throw new Error('settings storage blocked');
       training.entries = sessions;
       renderTraining();
+      if (merge.followUp) {
+        if (!saveFollowUp(merge.followUp)) throw new Error('settings storage blocked');
+        followUp.visit = merge.followUp;
+        renderFollowUp();
+      }
       backup.restored = {
         entries: merge.entries.length,
         items: merge.items.filter(function (pair) { return pair.existingId === null; }).length,
@@ -8783,6 +9103,163 @@ $('reportClose').addEventListener('click', function () {
   report.open = false;
   renderReportCard();
   $('reportCard').scrollIntoView();
+});
+
+// ---- Next doctor visit ----
+// The visit is kept in this browser's settings (follow-up.js), like the
+// doctor visit answers; its state is declared with the plan's, above.
+
+var FOLLOW_UP_PROBLEM_TEXT = {missing: 'followUpProblemDate', past: 'followUpProblemPast', bad: 'followUpProblemTime', tooLong: 'followUpProblemLong'};
+
+function followUpDateText(visit) {
+  return formatLogDate(visit.date) + (visit.time ? ' ' + visit.time : '');
+}
+
+function followUpLeftText(days) {
+  if (days === 0) return t('followUpToday');
+  if (days === 1) return t('followUpTomorrow');
+  return t('followUpDaysLeft').replace('{0}', days);
+}
+
+function renderFollowUp() {
+  ['followUpTitle', 'followUpIntro', 'followUpAdd', 'followUpDateLabel', 'followUpTimeLabel', 'followUpPlaceLabel', 'followUpQuestionsLabel',
+   'followUpSave', 'followUpCancel', 'followUpQuestionsTitle', 'followUpCalendarBtn', 'followUpCalendarDone', 'followUpEdit',
+   'followUpDelete', 'followUpPrepare', 'followUpWent', 'followUpReschedule']
+    .forEach(function (id) { $(id).textContent = t(id); });
+  $('followUpPlaceInput').placeholder = t('followUpPlacePlaceholder');
+  $('followUpQuestions').placeholder = t('followUpQuestionsPlaceholder');
+  var visit = followUp.visit;
+  $('followUpShow').hidden = !visit || followUp.formOpen;
+  $('followUpAdd').hidden = !!visit || followUp.formOpen;
+  $('followUpForm').hidden = !followUp.formOpen;
+  var errors = followUp.problems.map(function (problem) { return t(FOLLOW_UP_PROBLEM_TEXT[problem.problem]); })
+    .filter(function (text, index, all) { return all.indexOf(text) === index; });
+  if (followUp.saveFailed) errors.push(t('followUpSaveFailed'));
+  $('followUpError').textContent = errors.join(' ');
+  $('followUpError').hidden = errors.length === 0;
+  $('followUpSaved').textContent = t('followUpSavedMsg');
+  $('followUpSaved').hidden = !followUp.saved;
+  $('followUpCalendarDone').hidden = !followUp.calendarDone;
+  if (visit) {
+    var days = followUpDaysLeft(visit, logDateString(new Date()));
+    $('followUpWhen').textContent = t('followUpWhen').replace('{0}', followUpDateText(visit));
+    $('followUpLeft').textContent = days >= 0 ? followUpLeftText(days) : '';
+    $('followUpPlace').textContent = visit.place;
+    $('followUpPlace').hidden = !visit.place;
+    var questions = followUpQuestionList(visit);
+    $('followUpAsk').hidden = questions.length === 0;
+    var list = $('followUpQuestionList');
+    list.innerHTML = '';
+    questions.forEach(function (question) { list.appendChild(document.createElement('li')).textContent = question; });
+    // Once the day has passed, the card asks what happened instead.
+    $('followUpWhen').parentNode.hidden = days < 0;
+    $('followUpPast').hidden = days >= 0;
+    $('followUpPastText').textContent = t('followUpPast').replace('{0}', formatLogDate(visit.date));
+    $('followUpCalendarBtn').hidden = days < 0;
+  }
+  renderHomeReminders();
+}
+
+// The home page notes under today's plan: a visit within a week, and a
+// record not written today by someone still recovering.
+function renderHomeReminders() {
+  var today = logDateString(new Date());
+  var visible = canSeePrivate(currentAccountState());
+  var visit = followUp.visit;
+  var soon = visible && followUpIsSoon(visit, today);
+  $('homeFollowUp').hidden = !soon;
+  if (soon) {
+    var days = followUpDaysLeft(visit, today);
+    var title = days === 0 ? [t('homeVisitToday'), visit.time, visit.place].filter(Boolean).join(' · ')
+      : t(days === 1 ? 'homeVisitTomorrow' : 'homeVisitSoon').replace('{0}', days).replace('{1}', formatLogDate(visit.date));
+    var count = followUpQuestionList(visit).length;
+    homeNote($('homeFollowUp'), title, count > 0 ? t('homeVisitQuestions').replace('{0}', count) : t('homeVisitGo'));
+  }
+  var record = visible && log.status === 'ready' && needsRecordToday(log.entries, today);
+  $('homeRecord').hidden = !record;
+  if (record) homeNote($('homeRecord'), t('homeRecord'), t('homeRecordGo'));
+}
+
+function homeNote(link, title, text) {
+  link.innerHTML = '<strong></strong> <span class="muted"></span>';
+  link.querySelector('strong').textContent = title;
+  link.querySelector('span').textContent = text;
+}
+
+function openFollowUpForm(visit, keepDate) {
+  var today = logDateString(new Date());
+  followUp.formOpen = true;
+  followUp.editing = !!visit;
+  followUp.problems = [];
+  followUp.saveFailed = false;
+  followUp.saved = false;
+  followUp.calendarDone = false;
+  $('followUpDate').min = today;
+  $('followUpDate').value = visit && keepDate ? visit.date : '';
+  $('followUpTime').value = visit ? visit.time : '';
+  $('followUpPlaceInput').value = visit ? visit.place : '';
+  $('followUpQuestions').value = visit ? visit.questions : '';
+  renderFollowUp();
+  $('followUpDate').focus();
+}
+
+// Saves a visit, or removes it with null; says so when storage is blocked.
+function setFollowUp(visit) {
+  followUp.saveFailed = !saveFollowUp(visit);
+  if (!followUp.saveFailed) followUp.visit = visit;
+  return !followUp.saveFailed;
+}
+
+$('followUpAdd').addEventListener('click', function () { openFollowUpForm(null, false); });
+$('followUpEdit').addEventListener('click', function () { openFollowUpForm(followUp.visit, true); });
+$('followUpReschedule').addEventListener('click', function () { openFollowUpForm(followUp.visit, false); });
+
+$('followUpWent').addEventListener('click', function () {
+  if (setFollowUp(null)) openFollowUpForm(null, false);
+  else renderFollowUp();
+});
+
+$('followUpDelete').addEventListener('click', function () {
+  if (!confirm(t('followUpDeleteConfirm'))) return;
+  followUp.saved = false;
+  followUp.calendarDone = false;
+  setFollowUp(null);
+  renderFollowUp();
+});
+
+$('followUpCancel').addEventListener('click', function () {
+  followUp.formOpen = false;
+  followUp.problems = [];
+  followUp.saveFailed = false;
+  renderFollowUp();
+});
+
+$('followUpForm').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var visit = followUpFromForm({date: $('followUpDate').value, time: $('followUpTime').value,
+    place: $('followUpPlaceInput').value, questions: $('followUpQuestions').value}, new Date());
+  if (followUp.editing && followUp.visit) visit.createdAt = followUp.visit.createdAt;
+  followUp.problems = followUpProblems(visit, logDateString(new Date()));
+  if (followUp.problems.length === 0 && setFollowUp(visit)) {
+    followUp.formOpen = false;
+    followUp.saved = true;
+  }
+  renderFollowUp();
+  if (!followUp.formOpen) $('followUpCard').scrollIntoView({block: 'nearest'});
+});
+
+$('followUpCalendarBtn').addEventListener('click', function () {
+  var file = new Blob([followUpCalendar(followUp.visit, t('followUpEventTitle'), new Date())], {type: 'text/calendar'});
+  var link = document.createElement('a');
+  link.href = URL.createObjectURL(file);
+  link.download = 'doctor-visit.ics';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(function () { URL.revokeObjectURL(link.href); }, 1000);
+  followUp.saved = false;
+  followUp.calendarDone = true;
+  renderFollowUp();
 });
 
 function loadLog() {
