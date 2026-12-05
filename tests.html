@@ -1355,6 +1355,14 @@ function testSpanishSwitch() {
         equal(summary.textContent.indexOf('JavaScript') >= 0, true);
         equal(doc.defaultView.getComputedStyle(summary).display, 'none');
       });
+      test('header: every language has a short title for phones, shorter than the full one or the same', function () {
+        Object.keys(page.T).forEach(function (code) {
+          var texts = page.T[code];
+          if (!texts.titleShort || texts.titleShort.length > texts.title.length) throw new Error(code + ': ' + texts.titleShort);
+        });
+        equal(doc.getElementById('titleShort').textContent, page.T.en.titleShort);
+        equal(doc.getElementById('langBtn').getAttribute('aria-label'), 'Language');
+      });
       test('cases: the share form has a guide and an example in every box', function () {
         equal(doc.getElementById('caseGuide').textContent, page.T.en.caseGuide);
         Object.keys(page.CASE_FIELDS).forEach(function (field) {

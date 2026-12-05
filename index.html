@@ -594,13 +594,24 @@ h1 a{text-decoration:none}
   #view-cases{max-width:860px;margin:0 auto}
   #planCard{grid-column:1/-1}
 }
-@media (max-width:420px){.slogan{font-size:24px}h1{font-size:19px}.injury{padding:10px 12px}.injury strong{font-size:17px}}
+/* On phones the full title and "Language" leave the title about 100px, so it
+   broke over 2–4 lines: show the globe alone and a short title instead. With
+   larger text the title has its own row, so the full one fits there. */
+.title-short{display:none}
+@media (max-width:599px){
+  .title-full,#langBtn .lang-word{display:none}
+  .title-short{display:inline}
+  #langBtn{padding:8px 10px}
+  [data-text-size="large"] .title-full,[data-text-size="larger"] .title-full{display:inline}
+  [data-text-size="large"] .title-short,[data-text-size="larger"] .title-short{display:none}
+}
+@media (max-width:420px){.slogan{font-size:24px}h1{font-size:19px}.site-header .wrap{column-gap:8px}.injury{padding:10px 12px}.injury strong{font-size:17px}}
 </style>
 </head>
 <body>
 <header class="site-header">
   <div class="wrap">
-    <h1><a href="#home" id="title"></a></h1>
+    <h1><a href="#home"><span class="title-full" id="title"></span><span class="title-short" id="titleShort"></span></a></h1>
     <nav class="tabs" id="tabs">
       <a href="#home" data-view="home"><span id="navHome"></span></a>
       <a href="#assess" data-view="assess"><span id="navAssess"></span></a>
@@ -623,7 +634,7 @@ h1 a{text-decoration:none}
     <button type="button" class="search-btn display-btn" id="displayBtn" aria-expanded="false" aria-controls="displayPanel">Aa</button>
     <button type="button" class="search-btn" id="searchBtn" aria-expanded="false" aria-controls="searchPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
     <div class="lang-menu" id="langMenu">
-      <button id="langBtn" aria-haspopup="true" aria-expanded="false" aria-controls="langList"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg>Language</button>
+      <button id="langBtn" aria-label="Language" aria-haspopup="true" aria-expanded="false" aria-controls="langList"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9"/></svg><span class="lang-word">Language</span></button>
       <ul class="lang-list" id="langList" hidden>
         <li><button data-lang="en" lang="en">English</button></li>
         <li><button data-lang="zh" lang="zh-CN">中文</button></li>
@@ -1383,6 +1394,8 @@ h1 a{text-decoration:none}
 var T = {
   en: {
     title: 'Sports Injury Helper',
+    // On phones, where the full title does not fit on one line.
+    titleShort: 'Injury Helper',
     welcomeTitle: 'Take a breath. You\'re not alone.',
     welcomeText: 'Getting hurt is scary. We\'ll go through it step by step, and you\'ll know what to do next.',
     langGroup: 'Interface language',
@@ -2083,6 +2096,7 @@ var T = {
   // Spanish: written by Claude, not yet checked by a Spanish speaker.
   es: {
     title: 'Ayuda para lesiones deportivas',
+    titleShort: 'Lesiones deportivas',
     welcomeTitle: 'Respira hondo. No estás solo.',
     welcomeText: 'Lesionarse da miedo. Iremos paso a paso y sabrás qué hacer a continuación.',
     langGroup: 'Idioma de la interfaz',
@@ -2784,6 +2798,7 @@ var T = {
   // French: written by Claude, not yet checked by a French speaker.
   fr: {
     title: 'Aide pour les blessures sportives',
+    titleShort: 'Blessures sportives',
     welcomeTitle: 'Respire. Tu n’es pas seul.',
     welcomeText: 'Se blesser fait peur. On va avancer étape par étape, et tu sauras quoi faire ensuite.',
     langGroup: 'Langue de l’interface',
@@ -3485,6 +3500,7 @@ var T = {
   // Russian: written by Claude, not yet checked by a Russian speaker.
   ru: {
     title: 'Помощь при спортивных травмах',
+    titleShort: 'Травмы в спорте',
     welcomeTitle: 'Сделай глубокий вдох. Ты не один.',
     welcomeText: 'Получить травму страшно. Мы пройдём всё шаг за шагом, и ты будешь знать, что делать дальше.',
     langGroup: 'Язык интерфейса',
@@ -4187,6 +4203,7 @@ var T = {
   // reads right to left in Arabic (see isRightToLeft).
   ar: {
     title: 'مساعد الإصابات الرياضية',
+    titleShort: 'الإصابات الرياضية',
     welcomeTitle: 'خذ نفسًا عميقًا. أنت لست وحدك.',
     welcomeText: 'الإصابة شيء مخيف. سنمضي خطوة بخطوة، وستعرف ماذا تفعل بعد ذلك.',
     langGroup: 'لغة الواجهة',
@@ -4887,6 +4904,7 @@ var T = {
   },
   zh: {
     title: '运动损伤急救助手',
+    titleShort: '运动损伤急救助手',
     welcomeTitle: '先深呼吸，别着急',
     welcomeText: '受伤会让人慌张，这很正常。我们一步一步来，很快你就知道接下来该做什么。',
     langGroup: '界面语言',
@@ -5625,7 +5643,7 @@ function renderStatic() {
   document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang;
   document.documentElement.dir = isRightToLeft() ? 'rtl' : 'ltr';
   document.title = t('title');
-  ['title', 'welcomeTitle', 'welcomeText', 'alertTitle', 'numbers', 'pickTitle', 'subTitle', 'questionsTitle', 'firstAidTitle', 'whereTitle', 'rehabTitle', 'comfortTitle', 'counselingTitle', 'disclaimer',
+  ['title', 'titleShort', 'welcomeTitle', 'welcomeText', 'alertTitle', 'numbers', 'pickTitle', 'subTitle', 'questionsTitle', 'firstAidTitle', 'whereTitle', 'rehabTitle', 'comfortTitle', 'counselingTitle', 'disclaimer',
    'navHome', 'navAssess', 'navComfort', 'navCases', 'navHospitals', 'navLog', 'navLearn', 'learnTitle', 'learnIntro', 'cityTitle', 'cityIntro', 'cityLabel', 'citySearch', 'hospitalsTitle', 'hospitalsIntro', 'hospitalsEmergency',
    'slogan', 'coverIntro', 'coverSos', 'featAssess', 'featAssessText', 'featComfort', 'featComfortText',
    'featCases', 'featCasesText', 'featHospitals', 'featHospitalsText', 'featLog', 'featLogText', 'featLearn', 'featLearnText', 'chatTitle', 'chatIntro', 'chatInputLabel', 'chatSend', 'chatCrisis',
