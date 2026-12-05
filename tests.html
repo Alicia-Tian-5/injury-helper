@@ -21,6 +21,7 @@ body{margin:0;padding:16px;background:#fff;color:#1d2330;font:15px/1.5 -apple-sy
 <script src="tell-family.js"></script>
 <script src="return-to-sport.js"></script>
 <script src="risk-check.js"></script>
+<script src="emergency-numbers.js"></script>
 <script src="warmup.js"></script>
 <script src="rehab-moves.js"></script>
 <script src="concussion-steps.js"></script>
@@ -1103,10 +1104,20 @@ test('knowledge: prevention and first aid, every topic in Chinese, English and S
     });
   });
 });
-test('knowledge: the danger signs give the emergency numbers', function () {
-  var firstAid = KNOWLEDGE.filter(function (part) { return part.id === 'firstAid'; })[0];
-  var text = JSON.stringify(firstAid.topics);
-  if (text.indexOf('120') === -1 || text.indexOf('911') === -1) throw new Error('emergency numbers missing');
+test('emergency numbers: every country has a name in each language and a number', function () {
+  equal(EMERGENCY_COUNTRIES.length > 20, true);
+  EMERGENCY_COUNTRIES.forEach(function (country) {
+    if (!/^\d{2,3}( \/ \d{2,3})?$/.test(country.number)) throw new Error('bad number ' + country.number);
+    ['en', 'es', 'fr', 'ru', 'ar', 'zh'].forEach(function (code) {
+      if (!country.name[code]) throw new Error(code + ' name missing for ' + country.number);
+    });
+  });
+  var number = function (english) { return EMERGENCY_COUNTRIES.filter(function (country) { return country.name.en === english; })[0].number; };
+  equal(number('China (mainland)') + ' ' + number('United States') + ' ' + number('France') + ' ' + number('Russia'), '120 911 15 / 112 103 / 112');
+});
+test('emergency numbers: the advice no longer names only the US and China', function () {
+  var text = JSON.stringify(INJURIES) + JSON.stringify(KNOWLEDGE);
+  equal(text.indexOf('911 (US)') + text.indexOf('120（中国）'), -2);
 });
 
 test('log: a record needs a date and some words', function () {
@@ -1355,9 +1366,10 @@ function testSpanishSwitch() {
         function shown(id) { var element = doc.getElementById(id); return !element.hidden && !element.classList.contains('section-off'); }
         function go(address) { doc.defaultView.location.hash = address; page.showView(); }
         var links = doc.querySelectorAll('#learnMenu a');
-        equal(links.length, 6 + page.KNOWLEDGE.length);
+        equal(links.length, 7 + page.KNOWLEDGE.length);
         equal(links[0].getAttribute('href'), '#learn/ice');
-        equal(links[5].getAttribute('href'), '#learn/weather');
+        equal(links[1].getAttribute('href'), '#learn/sos');
+        equal(links[6].getAttribute('href'), '#learn/weather');
         go('learn/weather');
         equal(shown('learnMenu') + ' ' + shown('weatherCard') + ' ' + shown('warmupCard') + ' ' + shown('learnBack'), 'false true false true');
         go('learn');
@@ -1534,6 +1546,37 @@ function testSpanishSwitch() {
         var knee = keys('膝盖');
         equal(knee[0], 'injury-patella');
         equal(knee.indexOf('feature-gear') > 0 && knee.indexOf('feature-risk') > 0, true);
+      });
+      test('emergency numbers: each language shows its own, and emergency results show them with a link to other countries', function () {
+        var pageLang = page.lang;
+        var saved = {injury: page.currentInjury, answers: page.answers};
+        try {
+          page.lang = 'fr';
+          page.renderAll();
+          equal(doc.getElementById('coverSos').textContent.indexOf('15 ou 112') > 0, true);
+          equal(doc.getElementById('footerSos').textContent.indexOf('911 (États-Unis)'), -1);
+          equal(doc.getElementById('sosRows').rows.length, page.EMERGENCY_COUNTRIES.length);
+          equal(doc.querySelector('#view-home .sos-more').getAttribute('href'), '#learn/sos');
+          page.lang = 'zh';
+          page.renderAll();
+          equal(doc.getElementById('numbers').textContent, '急救电话：120（中国内地）· 999（香港）· 119（台湾）· 911（美国）');
+          var injury = page.findInjury('concussion');
+          page.currentInjury = injury;
+          page.answers = {danger: 'yes'};
+          page.renderResults();
+          equal(injury.assess(page.answers), 'emergency');
+          equal(doc.getElementById('levelSos').hidden, false);
+          equal(doc.getElementById('levelNumbers').textContent, doc.getElementById('numbers').textContent);
+          page.answers = {danger: 'no', neck: 'no', symptoms: 'no'};
+          page.renderResults();
+          equal(doc.getElementById('levelSos').hidden, true);
+        } finally {
+          page.currentInjury = saved.injury;
+          page.answers = saved.answers;
+          page.lang = pageLang;
+          page.renderAll();
+          doc.getElementById('results').hidden = true;
+        }
       });
       test('rehab exercises: the results have picture buttons that open the card and run the follow-along', function () {
         // So finishing here can never tick a real plan on this device.

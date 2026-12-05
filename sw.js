@@ -18,6 +18,7 @@ const PAGE_FILES = [
   'tell-family.js',
   'return-to-sport.js',
   'risk-check.js',
+  'emergency-numbers.js',
   'warmup.js',
   'rehab-moves.js',
   'concussion-steps.js',

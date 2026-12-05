@@ -67,6 +67,13 @@ button{font:inherit;cursor:pointer;border:0;border-radius:4px}
 .alert h2{color:var(--red)}
 .alert ul{margin:0 0 8px;padding-inline-start:20px}
 .alert .numbers{font-weight:700;margin:0}
+.sos-more{display:inline-block;margin-top:6px;font-size:15px}
+.level-sos{margin-top:10px}
+.level-sos .numbers{font-weight:700}
+.sos-table{width:100%;border-collapse:collapse;font-size:16px}
+.sos-table th{text-align:start;color:var(--muted);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}
+.sos-table td{padding:8px;border-bottom:1px solid var(--line)}
+.sos-table td:last-child{font-weight:700;white-space:nowrap}
 .muted{color:var(--muted);font-size:15px}
 .injuries{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .injury{background:var(--card);color:var(--text);border:1.5px solid var(--line);border-radius:6px;padding:12px 14px;text-align:start;min-height:72px}
@@ -727,6 +734,7 @@ h1 a{text-decoration:none}
         <p class="cover-intro" id="coverIntro"></p>
         <p class="tour-again"><button type="button" class="link-btn" id="tourOpen"></button></p>
         <p class="cover-sos" id="coverSos"></p>
+        <a class="sos-more" href="#learn/sos"></a>
       </div>
     </div>
   </section>
@@ -765,6 +773,7 @@ h1 a{text-decoration:none}
   <h2 id="alertTitle"></h2>
   <ul id="redFlags"></ul>
   <p class="numbers" id="numbers"></p>
+  <a class="sos-more" href="#learn/sos"></a>
 </section>
 </div>
 
@@ -813,7 +822,8 @@ h1 a{text-decoration:none}
 </section>
 
 <div id="results" hidden>
-  <section class="card level" id="levelCard"><h2 id="levelLabel"></h2><p id="levelSummary"></p></section>
+  <section class="card level" id="levelCard"><h2 id="levelLabel"></h2><p id="levelSummary"></p>
+    <div class="level-sos" id="levelSos" hidden><p class="numbers" id="levelNumbers"></p><a class="sos-more" href="#learn/sos"></a></div></section>
   <div class="row-2">
   <section class="card advice-now"><h2><span class="step-num">1</span><span id="firstAidTitle"></span></h2><ol class="steps" id="firstAid"></ol><a class="secondary ice-go" href="#learn/ice" id="iceGo" hidden></a></section>
   <section class="card advice-where"><h2><span class="step-num">2</span><span id="whereTitle"></span></h2><ul class="points" id="where"></ul></section>
@@ -965,7 +975,7 @@ h1 a{text-decoration:none}
     <p class="muted" id="hospitalsIntro"></p>
     <div id="hospitalList"></div>
   </section>
-  <section class="card alert"><p class="numbers" id="hospitalsEmergency"></p></section>
+  <section class="card alert"><p class="numbers" id="hospitalsEmergency"></p><a class="sos-more" href="#learn/sos"></a></section>
 </div>
 
 <div class="view" id="view-learn" hidden>
@@ -993,6 +1003,14 @@ h1 a{text-decoration:none}
     <p class="muted" id="iceToday"></p>
     <h3 id="iceSafetyTitle"></h3>
     <ul class="points" id="iceSafety"></ul>
+  </section>
+  <section class="card" id="sosCard">
+    <h2 id="sosTitle"></h2>
+    <p class="muted" id="sosIntro"></p>
+    <table class="sos-table">
+      <thead><tr><th scope="col" id="sosPlace"></th><th scope="col" id="sosNumber"></th></tr></thead>
+      <tbody id="sosRows"></tbody>
+    </table>
   </section>
   <section class="card risk" id="riskCard">
     <h2 id="riskTitle"></h2>
@@ -1395,6 +1413,7 @@ h1 a{text-decoration:none}
 <script src="tell-family.js"></script>
 <script src="return-to-sport.js"></script>
 <script src="risk-check.js"></script>
+<script src="emergency-numbers.js"></script>
 <script src="warmup.js"></script>
 <script src="rehab-moves.js"></script>
 <script src="concussion-steps.js"></script>
@@ -1424,7 +1443,7 @@ var T = {
     welcomeText: 'Getting hurt is scary. We\'ll go through it step by step, and you\'ll know what to do next.',
     langGroup: 'Interface language',
     alertTitle: 'Call for help right away if:',
-    numbers: 'Emergency: 911 (US) · 120 (China)',
+    numbers: 'Emergency: {0}',
     pickTitle: 'Or pick the kind of injury',
     subTitle: 'Which one?',
     questionsTitle: 'Answer a few questions',
@@ -1466,7 +1485,7 @@ var T = {
     seeComfort: 'Look after how you feel',
     slogan: 'On your road back to sport, I\'m always here.',
     coverIntro: 'Got hurt playing sport? That\'s okay. Take a deep breath. It is not your fault, and it is not the end of your sport. We\'ll help you work out what to do now and where to go, then walk with you, step by step, back to the game you love.',
-    coverSos: 'Emergency? Call 911 (US) · 120 (China) now.',
+    coverSos: 'Emergency? Call {0} now.',
     featAssess: 'Check my injury',
     featAssessText: 'A few questions, then clear next steps.',
     featComfort: 'Comfort',
@@ -1483,7 +1502,7 @@ var T = {
     footerName: 'Sports Injury Helper · On your road back to sport, I\'m always here.',
     photoCredit: 'Cover photos (Unsplash):',
     coverSlide: 'Photo {0}',
-    footerSos: 'Emergency: 911 (US) · 120 (China) · Crisis line: 988 (US) · 12356 (China)',
+    footerSos: 'Emergency: {0} · Crisis line: 988 (US) · 12356 (China)',
     chatTitle: 'Talk to the AI',
     chatIntro: 'Tell it how you feel. It answers with comfort and a few small things you can do. It is an AI, not a counselor, and the chat stays on this computer.',
     chatInputLabel: 'Your message',
@@ -1513,7 +1532,7 @@ var T = {
     cityNote: 'Collected by this site for general guidance. Departments and hours change, so call before you go.',
     hospitalsTitle: 'Find care near you',
     hospitalsIntro: 'Pick the kind of place you need. The map opens with your own location; this page never sees it.',
-    hospitalsEmergency: 'In an emergency, do not drive yourself: call 911 (US) · 120 (China).',
+    hospitalsEmergency: 'In an emergency, do not drive yourself: call {0}.',
     googleMaps: 'Google Maps',
     amap: 'Amap (China)',
     casesTitle: 'Shared cases',
@@ -2013,6 +2032,13 @@ var T = {
     iceTipScreen: 'Keep the screen on while icing, or you may not hear the beep.',
     iceGo: 'Ice timer',
     menuIce: 'Count down each icing and see when you can ice again',
+    sosNumbers: '911 (US, Canada) · 999 (UK) · 112 (Europe) · 000 (Australia)',
+    sosOther: 'Numbers in other countries →',
+    sosTitle: 'Emergency numbers',
+    menuSos: 'The number to call for an ambulance in each country',
+    sosIntro: 'The number to call for an ambulance. Checked in December 2026. Before you travel, look up the number where you are going.',
+    sosPlace: 'Country or region',
+    sosNumber: 'Number',
     learnFirstAidTitle: 'First aid tools',
     logMoodLabel: 'How do you feel today? (optional)',
     mood1: 'Very low',
@@ -2144,7 +2170,7 @@ var T = {
     langGroup: 'Idioma de la interfaz',
     translatedNote: 'Traducción automática, solo como referencia. Si tienes dudas, consulta la versión en inglés o a un médico.',
     alertTitle: 'Pide ayuda de inmediato si:',
-    numbers: 'Emergencias: 911 (EE. UU.) · 120 (China)',
+    numbers: 'Emergencias: {0}',
     pickTitle: 'O elige el tipo de lesión',
     subTitle: '¿Cuál de estas?',
     questionsTitle: 'Responde unas preguntas',
@@ -2186,7 +2212,7 @@ var T = {
     seeComfort: 'Cuidar cómo te sientes',
     slogan: 'En tu camino de vuelta al deporte, siempre estoy aquí.',
     coverIntro: '¿Te lesionaste haciendo deporte? Está bien. Respira hondo. No es tu culpa y no es el final de tu deporte. Te ayudamos a saber qué hacer ahora y adónde ir, y te acompañamos, paso a paso, de vuelta al deporte que amas.',
-    coverSos: '¿Emergencia? Llama ya al 911 (EE. UU.) · 120 (China).',
+    coverSos: '¿Emergencia? Llama ya: {0}.',
     featAssess: 'Revisar mi lesión',
     featAssessText: 'Unas preguntas y luego pasos claros.',
     featComfort: 'Apoyo emocional',
@@ -2203,7 +2229,7 @@ var T = {
     footerName: 'Ayuda para lesiones deportivas · En tu camino de vuelta al deporte, siempre estoy aquí.',
     photoCredit: 'Fotos de portada (Unsplash):',
     coverSlide: 'Foto {0}',
-    footerSos: 'Emergencias: 911 (EE. UU.) · 120 (China) · Línea de crisis: 988 (EE. UU.) · 12356 (China)',
+    footerSos: 'Emergencias: {0} · Línea de crisis: 988 (EE. UU.) · 12356 (China)',
     chatTitle: 'Habla con la IA',
     chatIntro: 'Cuéntale cómo te sientes. Responde con apoyo y algunas cosas pequeñas que puedes hacer. Es una IA, no un consejero, y la conversación se queda en este ordenador.',
     chatInputLabel: 'Tu mensaje',
@@ -2233,7 +2259,7 @@ var T = {
     cityNote: 'Información reunida por este sitio como orientación general. Los servicios y horarios cambian; llama antes de ir.',
     hospitalsTitle: 'Encuentra atención cerca de ti',
     hospitalsIntro: 'Elige el tipo de lugar que necesitas. El mapa se abre con tu propia ubicación; esta página nunca la ve.',
-    hospitalsEmergency: 'En una emergencia, no conduzcas tú: llama al 911 (EE. UU.) · 120 (China).',
+    hospitalsEmergency: 'En una emergencia, no conduzcas tú; llama a emergencias: {0}.',
     googleMaps: 'Google Maps',
     amap: 'Amap (China)',
     casesTitle: 'Casos compartidos',
@@ -2733,6 +2759,13 @@ var T = {
     iceTipScreen: 'Mantén la pantalla encendida mientras pones hielo, o puede que no oigas el pitido.',
     iceGo: 'Temporizador de hielo',
     menuIce: 'Cuenta atrás para cada vez y cuándo puedes repetir',
+    sosNumbers: '112 (España y Europa) · 911 (EE. UU., México)',
+    sosOther: 'Números de otros países →',
+    sosTitle: 'Números de emergencia',
+    menuSos: 'El número para pedir una ambulancia en cada país',
+    sosIntro: 'El número para pedir una ambulancia. Revisado en diciembre de 2026. Antes de viajar, busca el número del lugar adonde vas.',
+    sosPlace: 'País o región',
+    sosNumber: 'Número',
     learnFirstAidTitle: 'Herramientas de primeros auxilios',
     logMoodLabel: '¿Cómo te sientes hoy? (opcional)',
     mood1: 'Muy mal',
@@ -2864,7 +2897,7 @@ var T = {
     langGroup: 'Langue de l’interface',
     translatedNote: 'Traduction automatique, à titre indicatif. En cas de doute, fie-toi à la version anglaise ou à un médecin.',
     alertTitle: 'Demande de l’aide tout de suite si :',
-    numbers: 'Urgences : 911 (États-Unis) · 120 (Chine)',
+    numbers: 'Urgences : {0}',
     pickTitle: 'Ou choisis le type de blessure',
     subTitle: 'Laquelle de ces blessures ?',
     questionsTitle: 'Réponds à quelques questions',
@@ -2906,7 +2939,7 @@ var T = {
     seeComfort: 'Prendre soin de ce que tu ressens',
     slogan: 'Sur ton chemin de retour au sport, je suis toujours là.',
     coverIntro: 'Blessé en faisant du sport ? Ce n’est pas grave. Respire. Ce n’est pas ta faute, et ce n’est pas la fin de ton sport. On t’aide à savoir quoi faire maintenant et où aller, et on t’accompagne, pas à pas, jusqu’au sport que tu aimes.',
-    coverSos: 'Urgence ? Appelle tout de suite le 911 (États-Unis) · 120 (Chine).',
+    coverSos: 'Urgence ? Appelle tout de suite : {0}.',
     featAssess: 'Évaluer ma blessure',
     featAssessText: 'Quelques questions, puis des étapes claires.',
     featComfort: 'Soutien émotionnel',
@@ -2923,7 +2956,7 @@ var T = {
     footerName: 'Aide pour les blessures sportives · Sur ton chemin de retour au sport, je suis toujours là.',
     photoCredit: 'Photos de couverture (Unsplash) :',
     coverSlide: 'Photo {0}',
-    footerSos: 'Urgences : 911 (États-Unis) · 120 (Chine) · Ligne de crise : 988 (États-Unis) · 12356 (Chine)',
+    footerSos: 'Urgences : {0} · Ligne de crise : 988 (États-Unis) · 12356 (Chine)',
     chatTitle: 'Parler à l’IA',
     chatIntro: 'Dis-lui ce que tu ressens. Elle répond avec du soutien et quelques petites choses que tu peux faire. C’est une IA, pas un conseiller, et la conversation reste sur cet ordinateur.',
     chatInputLabel: 'Ton message',
@@ -2953,7 +2986,7 @@ var T = {
     cityNote: 'Informations rassemblées par ce site à titre indicatif. Les services et les horaires changent : appelle avant d’y aller.',
     hospitalsTitle: 'Trouver des soins près de chez toi',
     hospitalsIntro: 'Choisis le type d’endroit dont tu as besoin. La carte s’ouvre avec ta propre position ; cette page ne la voit jamais.',
-    hospitalsEmergency: 'En cas d’urgence, ne conduis pas toi-même : appelle le 911 (États-Unis) · 120 (Chine).',
+    hospitalsEmergency: 'En cas d’urgence, ne conduis pas toi-même ; appelle les urgences : {0}.',
     googleMaps: 'Google Maps',
     amap: 'Amap (Chine)',
     casesTitle: 'Témoignages',
@@ -3453,6 +3486,13 @@ var T = {
     iceTipScreen: 'Garde l’écran allumé pendant la glace, sinon tu risques de ne pas entendre le bip.',
     iceGo: 'Minuteur de glace',
     menuIce: 'Un compte à rebours à chaque fois, et quand recommencer',
+    sosNumbers: '15 ou 112 (France) · 112 (Europe) · 911 (Canada)',
+    sosOther: 'Numéros des autres pays →',
+    sosTitle: 'Numéros d’urgence',
+    menuSos: 'Le numéro à appeler pour une ambulance dans chaque pays',
+    sosIntro: 'Le numéro à appeler pour une ambulance. Vérifié en décembre 2026. Avant de voyager, cherche le numéro de l’endroit où tu vas.',
+    sosPlace: 'Pays ou région',
+    sosNumber: 'Numéro',
     learnFirstAidTitle: 'Outils de premiers secours',
     logMoodLabel: 'Comment te sens-tu aujourd’hui ? (facultatif)',
     mood1: 'Très mal',
@@ -3584,7 +3624,7 @@ var T = {
     langGroup: 'Язык интерфейса',
     translatedNote: 'Автоматический перевод, только для справки. Если сомневаешься, смотри английскую версию или спроси врача.',
     alertTitle: 'Сразу зови на помощь, если:',
-    numbers: 'Экстренные службы: 911 (США) · 120 (Китай)',
+    numbers: 'Экстренные службы: {0}',
     pickTitle: 'Или выбери вид травмы',
     subTitle: 'Что именно?',
     questionsTitle: 'Ответь на несколько вопросов',
@@ -3626,7 +3666,7 @@ var T = {
     seeComfort: 'Позаботься о своих чувствах',
     slogan: 'На твоём пути обратно в спорт я всегда рядом.',
     coverIntro: 'Получил травму на тренировке? Ничего страшного. Сделай вдох. Это не твоя вина и не конец твоего спорта. Мы поможем понять, что делать сейчас и куда обратиться, и шаг за шагом проведём тебя обратно к любимому спорту.',
-    coverSos: 'Экстренный случай? Звони сейчас: 911 (США) · 120 (Китай).',
+    coverSos: 'Экстренный случай? Звони сейчас: {0}.',
     featAssess: 'Проверить травму',
     featAssessText: 'Несколько вопросов, затем понятные шаги.',
     featComfort: 'Эмоциональная поддержка',
@@ -3643,7 +3683,7 @@ var T = {
     footerName: 'Помощь при спортивных травмах · На твоём пути обратно в спорт я всегда рядом.',
     photoCredit: 'Фото на обложке (Unsplash):',
     coverSlide: 'Фото {0}',
-    footerSos: 'Экстренные службы: 911 (США) · 120 (Китай) · Кризисная линия: 988 (США) · 12356 (Китай)',
+    footerSos: 'Экстренные службы: {0} · Кризисная линия: 988 (США) · 12356 (Китай)',
     chatTitle: 'Поговорить с ИИ',
     chatIntro: 'Расскажи, что ты чувствуешь. ИИ ответит с поддержкой и предложит пару небольших дел. Это ИИ, а не психолог, и разговор остаётся на этом компьютере.',
     chatInputLabel: 'Твоё сообщение',
@@ -3673,7 +3713,7 @@ var T = {
     cityNote: 'Сведения собраны этим сайтом для общей ориентации. Услуги и часы работы меняются; позвони перед визитом.',
     hospitalsTitle: 'Найти помощь рядом',
     hospitalsIntro: 'Выбери нужный тип места. Карта откроется с твоим местоположением; эта страница его не видит.',
-    hospitalsEmergency: 'В экстренном случае не садись за руль сам: звони 911 (США) · 120 (Китай).',
+    hospitalsEmergency: 'В экстренном случае не садись за руль сам, звони: {0}.',
     googleMaps: 'Google Карты',
     amap: 'Amap (Китай)',
     casesTitle: 'Истории других',
@@ -4173,6 +4213,13 @@ var T = {
     iceTipScreen: 'Не выключай экран, пока держишь лёд, иначе можешь не услышать сигнал.',
     iceGo: 'Таймер для льда',
     menuIce: 'Обратный отсчёт и когда можно повторить',
+    sosNumbers: '103 или 112 (Россия)',
+    sosOther: 'Номера в других странах →',
+    sosTitle: 'Экстренные номера',
+    menuSos: 'Номер скорой помощи в каждой стране',
+    sosIntro: 'Номер, по которому вызывают скорую. Проверено в декабре 2026 года. Перед поездкой узнай номер там, куда едешь.',
+    sosPlace: 'Страна или регион',
+    sosNumber: 'Номер',
     learnFirstAidTitle: 'Первая помощь',
     logMoodLabel: 'Как ты себя чувствуешь сегодня? (необязательно)',
     mood1: 'Очень плохо',
@@ -4305,7 +4352,7 @@ var T = {
     langGroup: 'لغة الواجهة',
     translatedNote: 'ترجمة آلية، للاسترشاد فقط. إن كان لديك شك، فارجع إلى النسخة الإنجليزية أو اسأل طبيبًا.',
     alertTitle: 'اطلب المساعدة فورًا إذا:',
-    numbers: 'الطوارئ: 911 (الولايات المتحدة) · 120 (الصين)',
+    numbers: 'الطوارئ: {0}',
     pickTitle: 'أو اختر نوع الإصابة',
     subTitle: 'ما هي بالضبط؟',
     questionsTitle: 'أجب عن بضعة أسئلة',
@@ -4347,7 +4394,7 @@ var T = {
     seeComfort: 'اعتنِ بمشاعرك',
     slogan: 'في طريق عودتك إلى الرياضة، أنا دائمًا معك.',
     coverIntro: 'أُصبت أثناء التمرين؟ لا بأس. خذ نفسًا. ليس ذنبك، وليست نهاية رياضتك. سنساعدك على معرفة ما تفعله الآن وإلى أين تذهب، ونرافقك خطوة بخطوة حتى تعود إلى الرياضة التي تحبها.',
-    coverSos: 'حالة طارئة؟ اتصل الآن: 911 (الولايات المتحدة) · 120 (الصين).',
+    coverSos: 'حالة طارئة؟ اتصل الآن: {0}.',
     featAssess: 'افحص إصابتك',
     featAssessText: 'بضعة أسئلة، ثم خطوات واضحة.',
     featComfort: 'دعم نفسي',
@@ -4364,7 +4411,7 @@ var T = {
     footerName: 'مساعد الإصابات الرياضية · في طريق عودتك إلى الرياضة، أنا دائمًا معك.',
     photoCredit: 'صور الغلاف (Unsplash):',
     coverSlide: 'الصورة {0}',
-    footerSos: 'الطوارئ: 911 (الولايات المتحدة) · 120 (الصين) · خط الأزمات: 988 (الولايات المتحدة) · 12356 (الصين)',
+    footerSos: 'الطوارئ: {0} · خط الأزمات: 988 (الولايات المتحدة) · 12356 (الصين)',
     chatTitle: 'تحدّث مع الذكاء الاصطناعي',
     chatIntro: 'أخبرنا بما تشعر به. سيرد الذكاء الاصطناعي بدعم ويقترح أمرين صغيرين يمكنك فعلهما. إنه ذكاء اصطناعي وليس مستشارًا نفسيًا، والمحادثة تبقى على هذا الكمبيوتر.',
     chatInputLabel: 'رسالتك',
@@ -4394,7 +4441,7 @@ var T = {
     cityNote: 'جمع هذا الموقع هذه المعلومات للاسترشاد العام. الخدمات والمواعيد تتغير؛ اتصل قبل أن تذهب.',
     hospitalsTitle: 'جد المساعدة قريبًا منك',
     hospitalsIntro: 'اختر نوع المكان الذي تحتاجه. ستفتح الخريطة بموقعك؛ هذه الصفحة لا تراه.',
-    hospitalsEmergency: 'في الحالات الطارئة لا تقُد بنفسك: اتصل بـ 911 (الولايات المتحدة) · 120 (الصين).',
+    hospitalsEmergency: 'في الحالات الطارئة لا تقُد بنفسك، بل اتصل: {0}.',
     googleMaps: 'خرائط Google',
     amap: 'Amap (الصين)',
     casesTitle: 'قصص الآخرين',
@@ -4894,6 +4941,13 @@ var T = {
     iceTipScreen: 'أبقِ الشاشة مضاءة أثناء وضع الثلج، وإلا قد لا تسمع الصفارة.',
     iceGo: 'مؤقت الثلج',
     menuIce: 'عدّ تنازلي لكل مرة، ومتى يمكنك التكرار',
+    sosNumbers: '997 (السعودية) · 123 (مصر) · 998 (الإمارات)',
+    sosOther: 'أرقام الدول الأخرى ←',
+    sosTitle: 'أرقام الطوارئ',
+    menuSos: 'رقم الإسعاف في كل بلد',
+    sosIntro: 'الرقم الذي تتصل به لطلب سيارة إسعاف. تم التحقق منه في ديسمبر 2026. قبل السفر، ابحث عن الرقم في المكان الذي تذهب إليه.',
+    sosPlace: 'البلد أو المنطقة',
+    sosNumber: 'الرقم',
     learnFirstAidTitle: 'أدوات الإسعاف الأولي',
     logMoodLabel: 'كيف تشعر اليوم؟ (اختياري)',
     mood1: 'سيئ جدًا',
@@ -5023,7 +5077,7 @@ var T = {
     welcomeText: '受伤会让人慌张，这很正常。我们一步一步来，很快你就知道接下来该做什么。',
     langGroup: '界面语言',
     alertTitle: '出现以下情况，立刻求助：',
-    numbers: '急救电话：120（中国）· 911（美国）',
+    numbers: '急救电话：{0}',
     pickTitle: '或者直接选受伤类型',
     subTitle: '具体是哪一种？',
     questionsTitle: '回答几个问题',
@@ -5065,7 +5119,7 @@ var T = {
     seeComfort: '照顾好你的心情',
     slogan: '运动康复路上，我一直都在',
     coverIntro: '运动中受伤了？没关系，先深呼吸。受伤不是你的错，也不是终点。我们会陪你弄清楚现在该做什么、该去哪里，再一步一步，陪你回到热爱的赛场。',
-    coverSos: '紧急情况？马上打 120（中国）· 911（美国）',
+    coverSos: '紧急情况？马上打 {0}',
     featAssess: '急救自测',
     featAssessText: '回答几个问题，告诉你下一步怎么做。',
     featComfort: '心理安慰',
@@ -5082,7 +5136,7 @@ var T = {
     footerName: '运动损伤急救助手 · 运动康复路上，我一直都在',
     photoCredit: '封面照片（Unsplash）：',
     coverSlide: '第 {0} 张照片',
-    footerSos: '急救：120（中国）· 911（美国）· 心理援助：12356（中国）· 988（美国）',
+    footerSos: '急救：{0}· 心理援助：12356（中国）· 988（美国）',
     chatTitle: '和 AI 聊聊',
     chatIntro: '说说你现在的感受。它会安慰你，并给你几件能马上去做的小事。它是 AI，不是心理咨询师；聊天内容只留在这台电脑上。',
     chatInputLabel: '你想说的话',
@@ -5112,7 +5166,7 @@ var T = {
     cityNote: '信息由本网站整理，仅供参考；科室和门诊时间可能变化，去之前请先打电话确认。',
     hospitalsTitle: '找附近的医院',
     hospitalsIntro: '选你需要的地方，地图会用你自己的位置搜索，本页面不会看到你的位置。',
-    hospitalsEmergency: '紧急情况不要自己开车去：马上打 120（中国）· 911（美国）。',
+    hospitalsEmergency: '紧急情况不要自己开车去：马上打 {0}。',
     googleMaps: 'Google 地图',
     amap: '高德地图',
     casesTitle: '案例分享',
@@ -5612,6 +5666,13 @@ var T = {
     iceTipScreen: '冰敷时保持屏幕亮着，不然可能听不到提示音。',
     iceGo: '冰敷计时器',
     menuIce: '每次冰敷倒计时，告诉你什么时候能再敷',
+    sosNumbers: '120（中国内地）· 999（香港）· 119（台湾）· 911（美国）',
+    sosOther: '其他国家和地区的急救电话 →',
+    sosTitle: '各地急救电话',
+    menuSos: '在不同国家和地区叫救护车打什么号码',
+    sosIntro: '叫救护车要打的号码，2026 年 12 月核对过。出门旅行前，先查好目的地的号码。',
+    sosPlace: '国家或地区',
+    sosNumber: '号码',
     learnFirstAidTitle: '急救工具',
     logMoodLabel: '今天心情怎么样？（可以不选）',
     mood1: '很难受',
@@ -5771,15 +5832,32 @@ function isRightToLeft() {
   return lang === 'ar';
 }
 
+// The emergency numbers for this language in every red box, and the table
+// of other countries (emergency-numbers.js).
+function renderEmergencyNumbers() {
+  ['numbers', 'levelNumbers', 'coverSos', 'footerSos', 'hospitalsEmergency'].forEach(function (id) {
+    $(id).textContent = t(id === 'levelNumbers' ? 'numbers' : id).replace('{0}', t('sosNumbers'));
+  });
+  document.querySelectorAll('.sos-more').forEach(function (link) { link.textContent = t('sosOther'); });
+  ['sosTitle', 'sosIntro', 'sosPlace', 'sosNumber'].forEach(function (id) { $(id).textContent = t(id); });
+  var rows = $('sosRows');
+  rows.innerHTML = '';
+  EMERGENCY_COUNTRIES.forEach(function (country) {
+    var row = rows.insertRow();
+    row.insertCell().textContent = L(country.name);
+    row.insertCell().textContent = country.number;
+  });
+}
+
 function renderStatic() {
   document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang;
   document.documentElement.dir = isRightToLeft() ? 'rtl' : 'ltr';
   document.title = t('title');
-  ['title', 'titleShort', 'welcomeTitle', 'welcomeText', 'alertTitle', 'numbers', 'pickTitle', 'subTitle', 'questionsTitle', 'firstAidTitle', 'whereTitle', 'rehabTitle', 'comfortTitle', 'counselingTitle', 'disclaimer',
-   'navHome', 'navAssess', 'navComfort', 'navCases', 'navHospitals', 'navLog', 'navLearn', 'learnTitle', 'learnIntro', 'cityTitle', 'cityIntro', 'cityLabel', 'citySearch', 'hospitalsTitle', 'hospitalsIntro', 'hospitalsEmergency',
-   'slogan', 'coverIntro', 'coverSos', 'featAssess', 'featAssessText', 'featComfort', 'featComfortText',
+  ['title', 'titleShort', 'welcomeTitle', 'welcomeText', 'alertTitle', 'pickTitle', 'subTitle', 'questionsTitle', 'firstAidTitle', 'whereTitle', 'rehabTitle', 'comfortTitle', 'counselingTitle', 'disclaimer',
+   'navHome', 'navAssess', 'navComfort', 'navCases', 'navHospitals', 'navLog', 'navLearn', 'learnTitle', 'learnIntro', 'cityTitle', 'cityIntro', 'cityLabel', 'citySearch', 'hospitalsTitle', 'hospitalsIntro',
+   'slogan', 'coverIntro', 'featAssess', 'featAssessText', 'featComfort', 'featComfortText',
    'featCases', 'featCasesText', 'featHospitals', 'featHospitalsText', 'featLog', 'featLogText', 'featLearn', 'featLearnText', 'chatTitle', 'chatIntro', 'chatInputLabel', 'chatSend', 'chatCrisis',
-   'fact1', 'fact2', 'fact3', 'fact4', 'featuresTitle', 'footerName', 'footerSos', 'photoCredit']
+   'fact1', 'fact2', 'fact3', 'fact4', 'featuresTitle', 'footerName', 'photoCredit']
     .forEach(function (id) { $(id).textContent = t(id); });
   $('assessBtn').textContent = t('assess');
   $('restartBtn').textContent = t('restart');
@@ -5794,6 +5872,7 @@ function renderStatic() {
     b.setAttribute('aria-current', b.dataset.lang === lang);
   });
   fillList('redFlags', RED_FLAGS);
+  renderEmergencyNumbers();
   renderComfort();
   renderHospitals();
   renderKnowledge();
@@ -6955,6 +7034,7 @@ function renderResults() {
   $('levelCard').className = 'card level level-' + advice.level;
   $('levelLabel').textContent = L(level.label);
   $('levelSummary').textContent = L(level.summary);
+  $('levelSos').hidden = advice.level !== 'emergency';
   fillList('firstAid', advice.firstAid);
   $('iceGo').hidden = ICE_INJURIES.indexOf(currentInjury.id) < 0;
   $('iceGo').textContent = t('iceGo');
@@ -8011,7 +8091,7 @@ function renderTour() {
   $('tourTitle').textContent = L(step.title);
   $('tourText').textContent = L(step.text);
   $('tourSkip').textContent = t('tourSkip');
-  $('tourSos').textContent = t('coverSos');
+  $('tourSos').textContent = t('coverSos').replace('{0}', t('sosNumbers'));
 
   var body = $('tourBody');
   body.innerHTML = '';
@@ -8276,7 +8356,8 @@ var PAGE_SECTIONS = {
     var separator = lang === 'zh' ? '、' : lang === 'ar' ? '، ' : ', ';
     return [
       {title: t('learnFirstAidTitle'), items: [
-        sectionItem('ice', ['iceCard'], 'iceTitle', 'menuIce')]},
+        sectionItem('ice', ['iceCard'], 'iceTitle', 'menuIce'),
+        sectionItem('sos', ['sosCard'], 'sosTitle', 'menuSos')]},
       {title: t('learnToolsTitle'), items: [
         sectionItem('risk', ['riskCard'], 'riskTitle', 'learnMenuRisk'),
         sectionItem('warmup', ['warmupCard'], 'warmupTitle', 'learnMenuWarmup'),

@@ -204,12 +204,12 @@ var KNOWLEDGE = [
            ru: 'Трудно дышать, боль в груди, или на жаре: замешательство, обморок или горячая кожа, которая перестала потеть.',
            ar: 'صعوبة في التنفس، أو ألم في الصدر، أو في الحر: ارتباك، أو إغماء، أو جلد ساخن توقف عن التعرّق.',
            zh: '呼吸困难、胸口疼；或者在高温下意识混乱、晕倒、皮肤很烫却不出汗。'},
-          {en: 'Emergency numbers: 120 (China) · 911 (US).',
-           es: 'Números de emergencia: 120 (China) · 911 (EE. UU.).',
-           fr: 'Numéros d’urgence : 120 (Chine) · 911 (États-Unis).',
-           ru: 'Экстренные номера: 120 (Китай) · 911 (США).',
-           ar: 'أرقام الطوارئ: 120 (الصين) · 911 (الولايات المتحدة).',
-           zh: '急救电话：120（中国）· 911（美国）。'}
+          {en: 'Emergency numbers for many countries are in "Emergency numbers", under First aid tools in this page\'s contents.',
+           es: 'Los números de emergencia de muchos países están en «Números de emergencia», en «Herramientas de primeros auxilios», en el índice de esta página.',
+           fr: 'Les numéros d’urgence de nombreux pays sont dans « Numéros d’urgence », dans « Outils de premiers secours », au sommaire de cette page.',
+           ru: 'Экстренные номера многих стран — в разделе «Экстренные номера» в блоке «Первая помощь» в оглавлении этой страницы.',
+           ar: 'أرقام الطوارئ في بلدان كثيرة موجودة في «أرقام الطوارئ» ضمن «أدوات الإسعاف الأولي» في فهرس هذه الصفحة.',
+           zh: '各国家和地区的急救电话，见本页目录"急救工具"里的"各地急救电话"。'}
         ]
       },
       {

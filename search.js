@@ -56,6 +56,8 @@ var SEARCH_FEATURES = [
     words: ['备份', '恢复', '换手机', '导出', 'backup', 'restore', 'export', 'new phone']},
   {id: 'ice', view: 'learn', anchor: 'iceCard', titleKey: 'iceTitle', textKey: 'iceIntro',
     words: ['冰敷', '冰袋', '敷冰', '消肿', 'ice', 'icing', 'ice pack', 'cold pack', 'swelling', 'hielo', 'glace', 'лёд', 'ثلج']},
+  {id: 'sos', view: 'learn', anchor: 'sosCard', titleKey: 'sosTitle', textKey: 'sosIntro',
+    words: ['急救电话', '救护车', '报警', '120', '911', '112', '999', 'emergency number', 'ambulance', 'call for help', 'ambulancia', 'urgences', 'скорая', 'إسعاف']},
   // Not a page: opening it opens the display settings in the header.
   {id: 'display', view: 'display', anchor: '', titleKey: 'displayOpen', textKey: '',
     words: ['深色', '夜间', '黑色', '浅色', '字号', '字太小', '字大', '放大', '显示', '颜色', 'dark', 'dark mode', 'night', 'light mode', 'text size', 'bigger text', 'large text', 'font', 'zoom']},
