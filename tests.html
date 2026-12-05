@@ -23,6 +23,7 @@ body{margin:0;padding:16px;background:#fff;color:#1d2330;font:15px/1.5 -apple-sy
 <script src="risk-check.js"></script>
 <script src="warmup.js"></script>
 <script src="rehab-moves.js"></script>
+<script src="concussion-steps.js"></script>
 <script src="training-load.js"></script>
 <script src="gear.js"></script>
 <script src="weather.js"></script>
@@ -857,9 +858,39 @@ test('return to sport: a kneecap dislocation also needs a doctor\'s go-ahead; br
   equal(returnToSportResult('dislocation', {}, '', '').status, 'doctor');
   equal(rtsQuestions('fracture').length, 0);
 });
+test('concussion: one step a day; done moves on, worse goes back one, never below step 1', function () {
+  var state = concussionEmpty();
+  equal(concussionCanRecord(state, '2026-12-05'), true);
+  state = concussionRecord(state, 'done', '2026-12-05');
+  equal(state.step, 1);
+  equal(concussionCanRecord(state, '2026-12-05'), false);
+  equal(concussionRecord(state, 'done', '2026-12-05').step, 1);
+  state = concussionRecord(state, 'done', '2026-12-06');
+  state = concussionRecord(state, 'worse', '2026-12-07');
+  equal(state.step, 1);
+  equal(concussionToday(state, '2026-12-07').result, 'worse');
+  equal(concussionRecord(concussionEmpty(), 'worse', '2026-12-05').step, 0);
+  equal(JSON.stringify(concussionDoneDates(state)), JSON.stringify({0: '2026-12-05', 1: '2026-12-06'}));
+});
+test('concussion: contact training (step 5) waits for a doctor, and after step 6 nothing more is recorded', function () {
+  var state = {step: CONCUSSION_CLEARANCE_STEP, cleared: false, history: []};
+  equal(concussionCanRecord(state, '2026-12-05'), false);
+  equal(concussionRecord(state, 'done', '2026-12-05').step, CONCUSSION_CLEARANCE_STEP);
+  state.cleared = true;
+  equal(concussionRecord(state, 'done', '2026-12-05').step, CONCUSSION_CLEARANCE_STEP + 1);
+  equal(concussionCanRecord({step: CONCUSSION_STEPS.length, cleared: true, history: []}, '2026-12-05'), false);
+  equal(CONCUSSION_STEPS.length, 6);
+});
+test('concussion: saved progress is checked, so broken data starts again from step 1', function () {
+  equal(isConcussionState(concussionRecord(concussionEmpty(), 'done', '2026-12-05')), true);
+  equal(isConcussionState({step: 9, cleared: false, history: []}), false);
+  equal(isConcussionState({step: 1, cleared: false, history: [{date: 'today', step: 0, result: 'done'}]}), false);
+  equal(isConcussionState(null), false);
+});
 test('return to sport: every question, piece of advice and stage is in all six languages, and every injury exists', function () {
   var texts = [RTS_HOP_WORK].concat(RTS_STAGES);
   RTS_QUESTIONS.forEach(function (q) { texts.push(q.text, q.work); });
+  CONCUSSION_STEPS.forEach(function (step) { texts.push(step.name, step.text); });
   texts.forEach(function (text) {
     ['en', 'es', 'fr', 'ru', 'ar', 'zh'].forEach(function (code) {
       if (!text[code]) throw new Error('missing ' + code + ' in ' + text.en);
@@ -1425,6 +1456,34 @@ function testSpanishSwitch() {
           page.followUp.visit = saved.visit;
           page.family = saved.family;
           page.renderFamily();
+        }
+      });
+      test('concussion: choosing it shows the six steps instead of the leg questions, and today\'s step can be ticked once', function () {
+        var saved = {injury: page.rts.injury, result: page.rts.result, state: page.concussion.state};
+        var savedStorage = localStorage.getItem(page.CONCUSSION_KEY);
+        try {
+          page.concussion.state = page.concussionEmpty();
+          var select = doc.getElementById('rtsInjury');
+          select.value = 'concussion';
+          select.dispatchEvent(new Event('change'));
+          equal(doc.getElementById('concussionBox').hidden, false);
+          equal(doc.getElementById('rtsCheck').hidden, true);
+          equal(doc.querySelectorAll('#concussionSteps li').length, 6);
+          equal(doc.querySelector('#concussionSteps li.current strong').textContent, 'Step 1: Everyday activities');
+          doc.getElementById('concussionDone').click();
+          equal(doc.querySelector('#concussionSteps li.current strong').textContent, 'Step 2: Light exercise');
+          equal(doc.getElementById('concussionButtons').hidden, true);
+          equal(doc.getElementById('concussionStatus').textContent, 'Step 1 is recorded for today. Tomorrow you can start step 2.');
+          select.value = 'ankle';
+          select.dispatchEvent(new Event('change'));
+          equal(doc.getElementById('concussionBox').hidden, true);
+        } finally {
+          if (savedStorage === null) localStorage.removeItem(page.CONCUSSION_KEY);
+          else localStorage.setItem(page.CONCUSSION_KEY, savedStorage);
+          page.rts.injury = saved.injury;
+          page.rts.result = saved.result;
+          page.concussion.state = saved.state;
+          page.renderReturnToSport();
         }
       });
       test('page: starts without errors, so every heading and button has its text', function () {

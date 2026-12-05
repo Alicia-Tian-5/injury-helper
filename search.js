@@ -51,7 +51,7 @@ var SEARCH_FEATURES = [
   {id: 'trend', view: 'log', anchor: 'logListTitle', titleKey: 'logTrendTitle', textKey: 'logTrendHint',
     words: ['疼痛', '趋势', '折线图', '好转', '变化', 'pain', 'chart', 'trend', 'progress']},
   {id: 'returnToSport', view: 'log', anchor: 'rtsCard', titleKey: 'rtsTitle', textKey: 'rtsIntro',
-    words: ['回场', '复出', '重返', '能打球', '能不能运动', '单腿跳', 'return to sport', 'play again', 'back to sport', 'hop test']},
+    words: ['回场', '复出', '重返', '能打球', '能不能运动', '单腿跳', 'return to sport', 'play again', 'back to sport', 'hop test', '脑震荡回场', '脑震荡复出', 'concussion return']},
   {id: 'backup', view: 'log', anchor: 'backupCard', titleKey: 'backupTitle', textKey: 'backupIntro',
     words: ['备份', '恢复', '换手机', '导出', 'backup', 'restore', 'export', 'new phone']},
   {id: 'ice', view: 'learn', anchor: 'iceCard', titleKey: 'iceTitle', textKey: 'iceIntro',

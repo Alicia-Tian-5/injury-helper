@@ -7,7 +7,8 @@
 // doctor's check instead, so they get no questions.
 var RTS_SELF_CHECK_INJURIES = ['ankle', 'patella', 'sprain', 'strain'];
 var RTS_DOCTOR_INJURIES = ['fracture', 'dislocation'];
-var RTS_INJURIES = RTS_SELF_CHECK_INJURIES.concat(RTS_DOCTOR_INJURIES);
+// A concussion gets its own six steps instead (concussion-steps.js).
+var RTS_INJURIES = RTS_SELF_CHECK_INJURIES.concat(RTS_DOCTOR_INJURIES, ['concussion']);
 
 // Each question comes with what to work on when the answer is "no".
 var RTS_QUESTIONS = [

@@ -20,6 +20,7 @@ const PAGE_FILES = [
   'risk-check.js',
   'warmup.js',
   'rehab-moves.js',
+  'concussion-steps.js',
   'training-load.js',
   'gear.js',
   'weather.js',
