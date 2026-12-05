@@ -245,6 +245,8 @@ h1 a{color:var(--acc)}
 .follow-up-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
 .follow-up-actions .primary{width:auto;flex:1 1 180px}
 .follow-up-actions .secondary{flex:0 1 auto;min-height:44px}
+.family-guide{margin:-4px 0 16px}
+.family-hint{margin-top:-8px}
 .follow-up-prepare{display:inline-block;margin-top:8px;padding:6px 0;color:var(--acc)}
 .translated-note{margin:0;padding:6px 16px;background:var(--tint);color:var(--muted);border-bottom:1px solid var(--line);font-size:14px;text-align:center}
 .offline-banner{margin:0;padding:10px 16px;background:var(--yellow-soft);color:var(--text);border-bottom:1px solid var(--yellow);font-size:15px;text-align:center}
@@ -1150,6 +1152,24 @@ h1 a{text-decoration:none}
     <p class="error" id="followUpError" role="alert" hidden></p>
     <p class="success" id="followUpSaved" role="status" hidden></p>
   </section>
+  <section class="card family" id="familyCard">
+    <h2 id="familyTitle"></h2>
+    <p class="muted" id="familyIntro"></p>
+    <label class="field"><span id="familyInjuryLabel"></span><select id="familyInjury"></select></label>
+    <fieldset class="field">
+      <legend id="familyHelpLabel"></legend>
+      <div class="day-picks" id="familyHelp"></div>
+    </fieldset>
+    <div class="day-picks family-guide"><label><input type="checkbox" class="visually-hidden" id="familyGuideBox" checked><span id="familyGuide"></span></label></div>
+    <label class="field"><span id="familyTextLabel"></span><textarea id="familyText" rows="8"></textarea></label>
+    <p class="muted family-hint" id="familyTextHint"></p>
+    <div class="follow-up-actions">
+      <button type="button" class="primary" id="familyCopy"></button>
+      <button type="button" class="secondary" id="familyShare"></button>
+    </div>
+    <p class="success" id="familyCopied" role="status" hidden></p>
+    <p class="error" id="familyCopyFailed" role="alert" hidden></p>
+  </section>
   <section class="card checkin" id="checkinCard">
     <h2 id="checkinTitle"></h2>
     <p class="muted" id="checkinIntro"></p>
@@ -1338,6 +1358,7 @@ h1 a{text-decoration:none}
 <script src="city-hospitals.js"></script>
 <script src="rehab-plan.js"></script>
 <script src="follow-up.js"></script>
+<script src="tell-family.js"></script>
 <script src="return-to-sport.js"></script>
 <script src="risk-check.js"></script>
 <script src="warmup.js"></script>
@@ -2034,7 +2055,30 @@ var T = {
     homeRecord: 'You have not recorded today\'s pain and mood yet',
     homeRecordGo: 'Write a record',
     reportVisit: 'Next visit: {0}',
-    reportQuestions: 'Questions for the doctor'
+    reportQuestions: 'Questions for the doctor',
+    familyTitle: 'Tell family and friends',
+    menuFamily: 'A message about your injury, ready to send',
+    familyIntro: 'A message written from what you have saved here. Change it if you like, then copy or share it. The site does not send or upload anything.',
+    familyInjuryLabel: 'Injury',
+    familyHelpLabel: 'What would help',
+    familyHelp: {visit: 'Come to the doctor with me', errands: 'Carry things or bring food', exercise: 'Remind me to do my exercises', talk: 'Talk with me', ride: 'Give me a ride', noSport: 'Don’t ask me to play yet'},
+    familyGuide: 'Add “how to support me”',
+    familyTextLabel: 'Your message (you can edit it)',
+    familyTextHint: 'Changing the choices above writes the message again, so choose first, then edit.',
+    familyCopy: 'Copy',
+    familyShare: 'Share…',
+    familyCopied: 'Copied. Paste it into a chat or a text message.',
+    familyCopyFailed: 'Could not copy. Select the text and copy it yourself.',
+    familyToday: 'Today',
+    familyYesterday: 'Yesterday',
+    familyMsgInjuryDay: 'I hurt myself: {0}. Today is day {1} since the injury.',
+    familyMsgInjury: 'I hurt myself: {0}, and I am recovering.',
+    familyMsgInjuryNone: 'I got hurt playing sport, and I am recovering.',
+    familyMsgStage: 'I am in rehab stage {0} of {1}: {2}.',
+    familyMsgPain: '{0}: {1}.',
+    familyMsgVisit: 'Next doctor visit: {0}.',
+    familyMsgHelp: 'It would help if you could: {0}.',
+    familyMsgGuide: 'How to support me: ask “how are you today?” rather than “why aren’t you better yet?”, and please don’t push me to go back to sport early.'
   },
   // Spanish: written by Claude, not yet checked by a Spanish speaker.
   es: {
@@ -2712,7 +2756,30 @@ var T = {
     homeRecord: 'Aún no has anotado el dolor y el ánimo de hoy',
     homeRecordGo: 'Escribir un registro',
     reportVisit: 'Próxima cita: {0}',
-    reportQuestions: 'Preguntas para el médico'
+    reportQuestions: 'Preguntas para el médico',
+    familyTitle: 'Contárselo a familia y amigos',
+    menuFamily: 'Un mensaje sobre tu lesión, listo para enviar',
+    familyIntro: 'Un mensaje escrito con lo que has guardado aquí. Cámbialo si quieres y luego cópialo o compártelo. La web no envía ni sube nada.',
+    familyInjuryLabel: 'Lesión',
+    familyHelpLabel: 'Qué me ayudaría',
+    familyHelp: {visit: 'Acompañarme al médico', errands: 'Llevarme cosas o traerme comida', exercise: 'Recordarme hacer los ejercicios', talk: 'Hablar conmigo', ride: 'Llevarme en coche', noSport: 'No pedirme que juegue todavía'},
+    familyGuide: 'Añadir «cómo apoyarme»',
+    familyTextLabel: 'Tu mensaje (puedes editarlo)',
+    familyTextHint: 'Si cambias las opciones de arriba, el mensaje se vuelve a escribir: elige primero y luego edita.',
+    familyCopy: 'Copiar',
+    familyShare: 'Compartir…',
+    familyCopied: 'Copiado. Pégalo en un chat o un SMS.',
+    familyCopyFailed: 'No se pudo copiar. Selecciona el texto y cópialo tú.',
+    familyToday: 'Hoy',
+    familyYesterday: 'Ayer',
+    familyMsgInjuryDay: 'Me he lesionado: {0}. Hoy es el día {1} desde la lesión.',
+    familyMsgInjury: 'Me he lesionado: {0}, y me estoy recuperando.',
+    familyMsgInjuryNone: 'Me lesioné haciendo deporte y me estoy recuperando.',
+    familyMsgStage: 'Estoy en la etapa {0} de {1} de la rehabilitación: {2}.',
+    familyMsgPain: '{0}: {1}.',
+    familyMsgVisit: 'Próxima cita con el médico: {0}.',
+    familyMsgHelp: 'Me ayudaría que pudieras: {0}.',
+    familyMsgGuide: 'Cómo apoyarme: pregúntame «¿qué tal hoy?» en vez de «¿todavía no estás bien?», y no me animes a volver al deporte antes de tiempo.'
   },
   // French: written by Claude, not yet checked by a French speaker.
   fr: {
@@ -3390,7 +3457,30 @@ var T = {
     homeRecord: 'Tu n’as pas encore noté la douleur et l’humeur d’aujourd’hui',
     homeRecordGo: 'Écrire une note',
     reportVisit: 'Prochain rendez-vous : {0}',
-    reportQuestions: 'Questions pour le médecin'
+    reportQuestions: 'Questions pour le médecin',
+    familyTitle: 'Prévenir famille et amis',
+    menuFamily: 'Un message sur ta blessure, prêt à envoyer',
+    familyIntro: 'Un message écrit à partir de ce que tu as enregistré ici. Modifie-le si tu veux, puis copie-le ou partage-le. Le site n’envoie et ne met rien en ligne.',
+    familyInjuryLabel: 'Blessure',
+    familyHelpLabel: 'Ce qui m’aiderait',
+    familyHelp: {visit: 'M’accompagner chez le médecin', errands: 'Porter des choses ou m’apporter à manger', exercise: 'Me rappeler de faire mes exercices', talk: 'Parler avec moi', ride: 'Me conduire', noSport: 'Ne pas me demander de rejouer tout de suite'},
+    familyGuide: 'Ajouter « comment me soutenir »',
+    familyTextLabel: 'Ton message (modifiable)',
+    familyTextHint: 'Changer les choix ci-dessus réécrit le message : choisis d’abord, puis modifie.',
+    familyCopy: 'Copier',
+    familyShare: 'Partager…',
+    familyCopied: 'Copié. Colle-le dans une discussion ou un SMS.',
+    familyCopyFailed: 'Impossible de copier. Sélectionne le texte et copie-le toi-même.',
+    familyToday: 'Aujourd’hui',
+    familyYesterday: 'Hier',
+    familyMsgInjuryDay: 'Je me suis blessé(e) : {0}. Aujourd’hui, c’est le jour {1} depuis la blessure.',
+    familyMsgInjury: 'Je me suis blessé(e) : {0}, et je suis en convalescence.',
+    familyMsgInjuryNone: 'Je me suis blessé(e) en faisant du sport, et je suis en convalescence.',
+    familyMsgStage: 'J’en suis à l’étape {0} sur {1} de la rééducation : {2}.',
+    familyMsgPain: '{0} : {1}.',
+    familyMsgVisit: 'Prochain rendez-vous chez le médecin : {0}.',
+    familyMsgHelp: 'Ça m’aiderait si tu pouvais : {0}.',
+    familyMsgGuide: 'Comment me soutenir : demande-moi « ça va aujourd’hui ? » plutôt que « tu n’es toujours pas guéri(e) ? », et ne me pousse pas à reprendre le sport trop tôt.'
   },
   // Russian: written by Claude, not yet checked by a Russian speaker.
   ru: {
@@ -4068,7 +4158,30 @@ var T = {
     homeRecord: 'Ты ещё не записал(а) боль и настроение за сегодня',
     homeRecordGo: 'Написать запись',
     reportVisit: 'Следующий приём: {0}',
-    reportQuestions: 'Вопросы к врачу'
+    reportQuestions: 'Вопросы к врачу',
+    familyTitle: 'Рассказать близким',
+    menuFamily: 'Сообщение о травме, готовое к отправке',
+    familyIntro: 'Сообщение по тому, что ты здесь записал(а). Измени его, если нужно, потом скопируй или поделись. Сайт ничего не отправляет и не загружает.',
+    familyInjuryLabel: 'Травма',
+    familyHelpLabel: 'Чем помочь',
+    familyHelp: {visit: 'Сходить со мной к врачу', errands: 'Принести вещи или еду', exercise: 'Напоминать делать упражнения', talk: 'Поговорить со мной', ride: 'Подвезти меня', noSport: 'Пока не звать меня на тренировки'},
+    familyGuide: 'Добавить «как меня поддержать»',
+    familyTextLabel: 'Твоё сообщение (можно изменить)',
+    familyTextHint: 'Если изменить выбор выше, сообщение напишется заново: сначала выбери, потом правь текст.',
+    familyCopy: 'Копировать',
+    familyShare: 'Поделиться…',
+    familyCopied: 'Скопировано. Вставь в чат или СМС.',
+    familyCopyFailed: 'Не удалось скопировать. Выдели текст и скопируй сам(а).',
+    familyToday: 'Сегодня',
+    familyYesterday: 'Вчера',
+    familyMsgInjuryDay: 'У меня травма: {0}. Сегодня {1}-й день после травмы.',
+    familyMsgInjury: 'У меня травма: {0}, я восстанавливаюсь.',
+    familyMsgInjuryNone: 'Я травмировался(лась) на спорте и сейчас восстанавливаюсь.',
+    familyMsgStage: 'Я на {0}-м этапе реабилитации из {1}: {2}.',
+    familyMsgPain: '{0}: {1}.',
+    familyMsgVisit: 'Следующий визит к врачу: {0}.',
+    familyMsgHelp: 'Мне бы помогло, если бы ты мог(ла): {0}.',
+    familyMsgGuide: 'Как меня поддержать: спрашивай «как ты сегодня?», а не «почему ещё не прошло?», и не уговаривай вернуться в спорт раньше времени.'
   },
   // Arabic: written by Claude, not yet checked by an Arabic speaker. The page
   // reads right to left in Arabic (see isRightToLeft).
@@ -4747,7 +4860,30 @@ var T = {
     homeRecord: 'لم تسجّل ألم اليوم ومزاجك بعد',
     homeRecordGo: 'اكتب سجلًا',
     reportVisit: 'الموعد القادم: {0}',
-    reportQuestions: 'أسئلة للطبيب'
+    reportQuestions: 'أسئلة للطبيب',
+    familyTitle: 'أخبر عائلتك وأصدقاءك',
+    menuFamily: 'رسالة عن إصابتك جاهزة للإرسال',
+    familyIntro: 'رسالة مكتوبة مما حفظته هنا. عدّلها إن أردت، ثم انسخها أو شاركها. لا يرسل الموقع ولا يرفع أي شيء.',
+    familyInjuryLabel: 'الإصابة',
+    familyHelpLabel: 'ما الذي يساعدني',
+    familyHelp: {visit: 'مرافقتي إلى الطبيب', errands: 'حمل الأشياء أو إحضار الطعام', exercise: 'تذكيري بأداء التمارين', talk: 'التحدث معي', ride: 'توصيلي بالسيارة', noSport: 'عدم دعوتي إلى اللعب الآن'},
+    familyGuide: 'أضف «كيف تدعمني»',
+    familyTextLabel: 'رسالتك (يمكنك تعديلها)',
+    familyTextHint: 'تغيير الخيارات أعلاه يعيد كتابة الرسالة، لذا اختر أولًا ثم عدّل.',
+    familyCopy: 'نسخ',
+    familyShare: 'مشاركة…',
+    familyCopied: 'تم النسخ. الصقها في محادثة أو رسالة نصية.',
+    familyCopyFailed: 'تعذّر النسخ. حدّد النص وانسخه بنفسك.',
+    familyToday: 'اليوم',
+    familyYesterday: 'أمس',
+    familyMsgInjuryDay: 'أُصبت: {0}. اليوم هو اليوم {1} منذ الإصابة.',
+    familyMsgInjury: 'أُصبت: {0}، وأنا أتعافى.',
+    familyMsgInjuryNone: 'أُصبت أثناء الرياضة، وأنا أتعافى.',
+    familyMsgStage: 'أنا في المرحلة {0} من {1} من إعادة التأهيل: {2}.',
+    familyMsgPain: '{0}: {1}.',
+    familyMsgVisit: 'الموعد القادم مع الطبيب: {0}.',
+    familyMsgHelp: 'سيساعدني كثيرًا: {0}.',
+    familyMsgGuide: 'كيف تدعمني: اسألني «كيف حالك اليوم؟» بدلًا من «لماذا لم تتحسن بعد؟»، ولا تدفعني إلى العودة إلى الرياضة مبكرًا.'
   },
   zh: {
     title: '运动损伤急救助手',
@@ -5423,7 +5559,30 @@ var T = {
     homeRecord: '今天还没记疼痛和心情',
     homeRecordGo: '去写一条',
     reportVisit: '下次复诊：{0}',
-    reportQuestions: '想问医生的问题'
+    reportQuestions: '想问医生的问题',
+    familyTitle: '告诉家人朋友',
+    menuFamily: '写好一段话发给他们',
+    familyIntro: '按你在这里记下的情况写好一段话。可以先改一改，再复制或分享。网站不会替你发送，也不会上传。',
+    familyInjuryLabel: '伤的种类',
+    familyHelpLabel: '想请他们帮忙',
+    familyHelp: {visit: '陪我去复诊', errands: '帮我拿东西、买饭', exercise: '提醒我做康复练习', talk: '陪我说说话', ride: '接送我', noSport: '先别叫我去运动'},
+    familyGuide: '最后加上"怎么陪我"',
+    familyTextLabel: '要发的话（可以改）',
+    familyTextHint: '改了上面的选项，这段话会重新写，所以先选好再改字。',
+    familyCopy: '复制',
+    familyShare: '分享…',
+    familyCopied: '已复制，可以粘贴到微信或短信里。',
+    familyCopyFailed: '复制不了，请长按文字自己复制。',
+    familyToday: '今天',
+    familyYesterday: '昨天',
+    familyMsgInjuryDay: '我受伤了：{0}，今天是受伤后第 {1} 天。',
+    familyMsgInjury: '我受伤了：{0}，正在恢复。',
+    familyMsgInjuryNone: '我运动时受伤了，正在恢复。',
+    familyMsgStage: '现在在康复的第 {0} 阶段（共 {1} 个）：{2}。',
+    familyMsgPain: '{0}：{1}。',
+    familyMsgVisit: '下次复诊：{0}。',
+    familyMsgHelp: '想请你们帮忙：{0}。',
+    familyMsgGuide: '怎么陪我：多问"今天怎么样"，少说"怎么还没好"。也别劝我早点回去运动。'
   }
 };
 
@@ -7997,6 +8156,7 @@ var PAGE_SECTIONS = {
       {title: t('logDailyTitle'), items: [
         sectionItem('plan', ['planCard'], 'planTitle', 'menuPlan'),
         sectionItem('visit', ['followUpCard'], 'followUpTitle', 'menuVisit'),
+        sectionItem('family', ['familyCard'], 'familyTitle', 'menuFamily'),
         sectionItem('checkin', ['checkinCard'], 'checkinTitle', 'menuCheckin'),
         sectionItem('today', ['logFormCard'], 'logTitle', 'menuToday'),
         sectionItem('records', ['logListCard'], 'logListTitle', 'menuRecords')]},
@@ -8716,6 +8876,10 @@ var plan = {status: 'loading', items: [], done: [], today: logDateString(new Dat
 // The next doctor visit. `editing` keeps the visit's createdAt, so its
 // calendar event is updated rather than added twice.
 var followUp = {visit: loadFollowUp(), formOpen: false, editing: false, problems: [], saveFailed: false, saved: false, calendarDone: false};
+// The message for family and friends. `injury` is null until the person picks
+// one, so it follows the rehab plan. `lastText` is the message last written
+// into the box, so a render that changes nothing keeps the person's edits.
+var family = {injury: null, help: [], guide: true, lastText: '', copied: null};
 // Firebase's answer about who is signed in comes later (firebase-account.js).
 var account = {status: 'loading', user: null, mode: 'signIn', busy: false, problems: [], error: null, done: null,
   expired: false, signingOut: false};
@@ -8813,6 +8977,7 @@ function renderLog() {
   renderReportCard();
   renderBackupCard();
   renderHomeReminders();
+  renderFamily();
 }
 
 var TREND_CLASSES = {painRest: 'trend-rest', painExercise: 'trend-exercise', mood: 'trend-mood'};
@@ -9219,6 +9384,7 @@ function renderFollowUp() {
     $('followUpCalendarBtn').hidden = days < 0;
   }
   renderHomeReminders();
+  renderFamily();
 }
 
 // The home page notes under today's plan: a visit within a week, and a
@@ -9600,7 +9766,120 @@ function renderPlan() {
     var streak = checkin.summary ? checkin.summary.streak : 0;
     $('homeToday').querySelector('span').textContent = (streak > 0 ? t('homeStreak').replace('{0}', streak) + ' · ' : '') + t('homeTodayGo');
   }
+  renderFamily();
 }
+
+// ---- Tell family and friends ----
+
+function familyInjuryId() {
+  if (family.injury !== null) return family.injury;
+  var planInjury = plan.status === 'ready' ? familyPlanInjury(plan.items) : null;
+  return planInjury ? planInjury.injury.id : '';
+}
+
+function familyDayText(dateString, today) {
+  if (dateString === today) return t('familyToday');
+  if (dateString === addDays(today, -1)) return t('familyYesterday');
+  return formatLogDate(dateString);
+}
+
+// The message, one line per thing the person has saved; lines with nothing
+// behind them are left out.
+function familyMessage() {
+  var today = logDateString(new Date());
+  var injury = findInjury(familyInjuryId());
+  var planInjury = plan.status === 'ready' ? familyPlanInjury(plan.items) : null;
+  var lines = [];
+  if (injury && planInjury && planInjury.injury === injury) {
+    var day = daysBetween(planInjury.injuryDate, today);
+    var stage = familyStageIndex(injury, day);
+    lines.push(t('familyMsgInjuryDay').replace('{0}', L(injury.name)).replace('{1}', day));
+    lines.push(t('familyMsgStage').replace('{0}', stage + 1).replace('{1}', injury.rehab.length).replace('{2}', L(injury.rehab[stage].goal)));
+  } else {
+    lines.push(injury ? t('familyMsgInjury').replace('{0}', L(injury.name)) : t('familyMsgInjuryNone'));
+  }
+  var pain = log.status === 'ready' ? latestPainEntry(log.entries) : null;
+  if (pain) {
+    var scores = LOG_PAIN_FIELDS.filter(function (field) { return pain[field] != null; })
+      .map(function (field) { return t(field + 'Shown').replace('{0}', pain[field]); });
+    lines.push(t('familyMsgPain').replace('{0}', familyDayText(pain.date, today)).replace('{1}', scores.join(lang === 'zh' ? '，' : lang === 'ar' ? '، ' : ', ')));
+  }
+  if (followUp.visit && followUpDaysLeft(followUp.visit, today) >= 0) {
+    lines.push(t('familyMsgVisit').replace('{0}', followUpDateText(followUp.visit)));
+  }
+  if (family.help.length > 0) {
+    // In the middle of a sentence, so "Come with me" becomes "come with me".
+    var help = FAMILY_HELP.filter(function (key) { return family.help.indexOf(key) >= 0; }).map(function (key) {
+      var text = t('familyHelp')[key];
+      return text.charAt(0).toLocaleLowerCase(lang) + text.slice(1);
+    });
+    lines.push(t('familyMsgHelp').replace('{0}', help.join(lang === 'zh' ? '；' : lang === 'ar' ? '؛ ' : '; ')));
+  }
+  if (family.guide) lines.push('', t('familyMsgGuide'));
+  return lines.join('\n');
+}
+
+function renderFamily() {
+  ['familyTitle', 'familyIntro', 'familyInjuryLabel', 'familyHelpLabel', 'familyGuide', 'familyTextLabel', 'familyTextHint',
+    'familyCopy', 'familyShare', 'familyCopied', 'familyCopyFailed'].forEach(function (id) { $(id).textContent = t(id); });
+  injuryOptions($('familyInjury'), t('choose'), familyInjuryId());
+  var box = $('familyHelp');
+  if (!box.children.length) {
+    FAMILY_HELP.forEach(function (key) {
+      var label = document.createElement('label');
+      label.innerHTML = '<input type="checkbox" class="visually-hidden"><span></span>';
+      label.querySelector('input').value = key;
+      box.appendChild(label);
+    });
+  }
+  box.querySelectorAll('input').forEach(function (input) {
+    input.checked = family.help.indexOf(input.value) >= 0;
+    input.nextElementSibling.textContent = t('familyHelp')[input.value];
+  });
+  $('familyGuideBox').checked = family.guide;
+  var text = familyMessage();
+  if (text !== family.lastText) {
+    $('familyText').value = text;
+    family.lastText = text;
+  }
+  $('familyShare').hidden = !navigator.share;
+  $('familyCopied').hidden = family.copied !== true;
+  $('familyCopyFailed').hidden = family.copied !== false;
+}
+
+$('familyInjury').addEventListener('change', function () {
+  family.injury = this.value;
+  family.copied = null;
+  renderFamily();
+});
+
+$('familyHelp').addEventListener('change', function () {
+  family.help = [].filter.call($('familyHelp').querySelectorAll('input'), function (input) { return input.checked; })
+    .map(function (input) { return input.value; });
+  family.copied = null;
+  renderFamily();
+});
+
+$('familyGuideBox').addEventListener('change', function () {
+  family.guide = this.checked;
+  family.copied = null;
+  renderFamily();
+});
+
+$('familyCopy').addEventListener('click', function () {
+  function shown(ok) {
+    family.copied = ok;
+    renderFamily();
+  }
+  if (!navigator.clipboard) return shown(false);
+  navigator.clipboard.writeText($('familyText').value).then(function () { shown(true); }, function () { shown(false); });
+});
+
+// The phone's own share menu (WeChat, messages…). Closing it without
+// choosing an app is not an error.
+$('familyShare').addEventListener('click', function () {
+  navigator.share({text: $('familyText').value}).catch(function () {});
+});
 
 // Reads the plan and today's ticks. A new day starts with nothing ticked.
 function loadPlan() {

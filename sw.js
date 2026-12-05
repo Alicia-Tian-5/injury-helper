@@ -15,6 +15,7 @@ const PAGE_FILES = [
   'recovery-log.js',
   'rehab-plan.js',
   'follow-up.js',
+  'tell-family.js',
   'return-to-sport.js',
   'risk-check.js',
   'warmup.js',

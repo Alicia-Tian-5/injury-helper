@@ -18,6 +18,7 @@ body{margin:0;padding:16px;background:#fff;color:#1d2330;font:15px/1.5 -apple-sy
 <script src="recovery-log.js"></script>
 <script src="rehab-plan.js"></script>
 <script src="follow-up.js"></script>
+<script src="tell-family.js"></script>
 <script src="return-to-sport.js"></script>
 <script src="risk-check.js"></script>
 <script src="warmup.js"></script>
@@ -713,6 +714,22 @@ test('backup: keeps the doctor visit; one already on this device stays, and olde
   old.followUp = {date: 'soon'};
   equal(readBackup(JSON.stringify(old)), null);
 });
+test('tell family: the injury and its date come from the newest stage the assessment added to the plan', function () {
+  var items = rehabPlanItems(PATELLA_DISLOCATION, '2026-11-09', '2026-11-30', new Date(5));
+  equal(items[0].start, '2026-11-23');
+  var found = familyPlanInjury(items.concat([{name: 'Swim', start: '2026-11-01', days: [1], createdAt: 9}]));
+  equal(found.injury.id + ' ' + found.injuryDate, 'patella 2026-11-09');
+  equal(familyPlanInjury([{name: 'Swim', start: '2026-11-01', days: [1], createdAt: 9}]), null);
+});
+test('tell family: the stage covers the day, and after the last timed one comes the next stage', function () {
+  equal([0, 13, 14, 41, 42, 83, 84, 300].map(function (day) { return familyStageIndex(PATELLA_DISLOCATION, day); }).join(','), '0,0,1,1,2,2,3,3');
+});
+test('tell family: the newest record with a pain score, skipping records without one', function () {
+  var entries = [{date: '2026-11-28', painRest: 4, createdAt: 1}, {date: '2026-11-29', painRest: null, painExercise: null, createdAt: 2},
+    {date: '2026-11-28', painRest: 3, painExercise: 5, createdAt: 3}];
+  equal(latestPainEntry(entries).createdAt, 3);
+  equal(latestPainEntry([{date: '2026-11-29', painRest: null, painExercise: null, createdAt: 2}]), null);
+});
 test('ice timer: counts down from the end time, pauses, and finishing starts an hour of rest', function () {
   var start = Date.UTC(2026, 10, 29, 6, 0);
   var state = iceStart(iceEmpty(), 15, start);
@@ -1298,7 +1315,7 @@ function testSpanishSwitch() {
         equal(shown('learnMenu') + ' ' + shown('weatherCard') + ' ' + shown('warmupCard') + ' ' + shown('learnBack'), 'false true false true');
         go('learn');
         equal(shown('learnMenu') + ' ' + shown('weatherCard'), 'true false');
-        equal(doc.querySelectorAll('#logMenu a').length, 8);
+        equal(doc.querySelectorAll('#logMenu a').length, 9);
         equal(doc.querySelectorAll('#comfortMenu a').length, 4);
         equal(doc.querySelectorAll('#hospitalsMenu a').length, 3);
         go('hospitals/city');
@@ -1362,6 +1379,44 @@ function testSpanishSwitch() {
           page.cases.list = saved.list;
           page.currentInjury = saved.injury;
           page.renderSeeCases();
+        }
+      });
+      test('tell family: the message says the injury, day, stage, pain, visit and help, and keeps edits when nothing changed', function () {
+        var saved = {plan: page.plan.status, items: page.plan.items, log: page.log.status, entries: page.log.entries,
+          visit: page.followUp.visit, family: page.family};
+        var today = page.logDateString(new Date());
+        try {
+          page.plan.status = 'ready';
+          page.plan.items = page.rehabPlanItems(page.PATELLA_DISLOCATION, page.addDays(today, -25), today, new Date());
+          page.log.status = 'ready';
+          page.log.entries = [{date: page.addDays(today, -1), painRest: 3, painExercise: null, createdAt: 1}];
+          page.followUp.visit = {date: page.addDays(today, 6), time: '', place: '', questions: '', createdAt: 1};
+          page.family = {injury: null, help: ['visit', 'exercise'], guide: false, lastText: '', copied: null};
+          page.renderFamily();
+          var lines = doc.getElementById('familyText').value.split('\n');
+          equal(lines[0], 'I hurt myself: Kneecap dislocation. Today is day 25 since the injury.');
+          equal(lines[1], 'I am in rehab stage 2 of 4: Bend the knee again.');
+          equal(lines[2], 'Yesterday: Pain at rest 3/10.');
+          equal(lines[3].indexOf('Next doctor visit: ') === 0, true);
+          equal(lines[4], 'It would help if you could: come to the doctor with me; remind me to do my exercises.');
+          equal(lines.length, 5);
+          equal(doc.getElementById('familyInjury').value, 'patella');
+          doc.getElementById('familyText').value = 'My own words';
+          page.renderFamily();
+          equal(doc.getElementById('familyText').value, 'My own words');
+          doc.getElementById('familyGuideBox').click();
+          equal(doc.getElementById('familyText').value.indexOf(page.T.en.familyMsgGuide) > 0, true);
+          page.family.injury = 'cramp';
+          page.renderFamily();
+          equal(doc.getElementById('familyText').value.split('\n')[0], 'I hurt myself: Muscle cramp, and I am recovering.');
+        } finally {
+          page.plan.status = saved.plan;
+          page.plan.items = saved.items;
+          page.log.status = saved.log;
+          page.log.entries = saved.entries;
+          page.followUp.visit = saved.visit;
+          page.family = saved.family;
+          page.renderFamily();
         }
       });
       test('page: starts without errors, so every heading and button has its text', function () {

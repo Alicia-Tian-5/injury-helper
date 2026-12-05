@@ -36,6 +36,8 @@ var SEARCH_FEATURES = [
   // Before the doctor visit card, so "appointment" finds the date first.
   {id: 'followUp', view: 'log', anchor: 'followUpCard', titleKey: 'followUpTitle', textKey: 'followUpIntro',
     words: ['复诊', '复查', '预约', '挂号时间', '下次看医生', 'follow-up', 'appointment', 'next visit', 'cita', 'rendez-vous', 'приём', 'موعد']},
+  {id: 'family', view: 'log', anchor: 'familyCard', titleKey: 'familyTitle', textKey: 'familyIntro',
+    words: ['家人', '父母', '爸妈', '告诉家人', '怎么陪', 'family', 'parents', 'tell my family', 'familia', 'famille', 'семья', 'عائلة']},
   {id: 'doctorVisit', view: 'hospitals', anchor: 'dvCard', titleKey: 'dvTitle', textKey: 'dvIntro',
     words: ['看医生', '医生', '描述', '怎么说', '说不清', '就医', '问医生', 'doctor', 'describe', 'appointment', 'what to bring']},
   {id: 'checkin', view: 'log', anchor: 'checkinCard', titleKey: 'checkinTitle', textKey: 'checkinIntro',
