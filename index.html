@@ -1720,6 +1720,8 @@ var T = {
     backupRestore: 'Restore from a backup',
     backupBad: 'This is not a backup file from this site, or it is damaged. Nothing was changed.',
     backupConfirm: 'Backup date: {0}. Records: {1}. Exercises: {2}. Add them to what is here? Nothing here is deleted, and nothing is added twice.',
+    backupConcussion: 'Steps back to sport after a concussion: {0} of 6 done. They are used only if you have not started them on this device.',
+    backupConcussionRestored: 'Concussion steps restored.',
     backupConfirmYes: 'Restore',
     backupCancel: 'Cancel',
     backupRestored: 'Restored. Records added: {0}. Exercises added: {1}. Already here, so not added again: {2}.',
@@ -2438,6 +2440,8 @@ var T = {
     backupRestore: 'Restaurar desde una copia',
     backupBad: 'Este no es un archivo de copia de este sitio, o está dañado. No se cambió nada.',
     backupConfirm: 'Fecha de la copia: {0}. Registros: {1}. Ejercicios: {2}. ¿Añadirlos a lo que hay aquí? No se borra nada de aquí y nada se añade dos veces.',
+    backupConcussion: 'Pasos para volver al deporte tras una conmoción: {0} de 6 hechos; se usan si aún no los empezaste en este dispositivo.',
+    backupConcussionRestored: 'Pasos tras la conmoción restaurados.',
     backupConfirmYes: 'Restaurar',
     backupCancel: 'Cancelar',
     backupRestored: 'Restaurado. Registros añadidos: {0}. Ejercicios añadidos: {1}. Ya estaban aquí y no se añadieron otra vez: {2}.',
@@ -3156,6 +3160,8 @@ var T = {
     backupRestore: 'Restaurer une sauvegarde',
     backupBad: 'Ce n’est pas un fichier de sauvegarde de ce site, ou il est abîmé. Rien n’a été modifié.',
     backupConfirm: 'Date de la sauvegarde : {0}. Notes : {1}. Exercices : {2}. Les ajouter à ce qui est ici ? Rien d’ici n’est effacé, et rien n’est ajouté deux fois.',
+    backupConcussion: 'Étapes de retour au sport après une commotion : {0} sur 6 faites ; reprises si tu ne les as pas commencées sur cet appareil.',
+    backupConcussionRestored: 'Étapes après la commotion restaurées.',
     backupConfirmYes: 'Restaurer',
     backupCancel: 'Annuler',
     backupRestored: 'Restauré. Notes ajoutées : {0}. Exercices ajoutés : {1}. Déjà là, donc pas ajoutés de nouveau : {2}.',
@@ -3874,6 +3880,8 @@ var T = {
     backupRestore: 'Восстановить из копии',
     backupBad: 'Это не файл резервной копии этого сайта, или он повреждён. Ничего не изменено.',
     backupConfirm: 'Дата копии: {0}. Записей в ней: {1}, упражнений: {2}. Добавить их к тому, что уже здесь? Здесь ничего не удалится, и ничего не добавится дважды.',
+    backupConcussion: 'Шаги возвращения в спорт после сотрясения: выполнено {0} из 6; они перенесутся, если на этом устройстве вы их ещё не начали.',
+    backupConcussionRestored: 'Шаги после сотрясения восстановлены.',
     backupConfirmYes: 'Восстановить',
     backupCancel: 'Отмена',
     backupRestored: 'Восстановлено. Добавлено записей: {0}, упражнений: {1}. Уже были здесь и не добавлены снова: {2}.',
@@ -4593,6 +4601,8 @@ var T = {
     backupRestore: 'الاستعادة من نسخة احتياطية',
     backupBad: 'هذا ليس ملف نسخة احتياطية من هذا الموقع، أو أنه تالف. لم يتغير شيء.',
     backupConfirm: 'تاريخ النسخة: {0}. فيها تسجيلات: {1}، وتمارين: {2}. هل تضيفها إلى ما هنا؟ لن يُحذف شيء مما هنا، ولن يُضاف شيء مرتين.',
+    backupConcussion: 'خطوات العودة إلى الرياضة بعد الارتجاج: أُنجز {0} من 6، وتُستعاد إن لم تبدأها على هذا الجهاز.',
+    backupConcussionRestored: 'تمت استعادة خطوات ما بعد الارتجاج.',
     backupConfirmYes: 'استعادة',
     backupCancel: 'إلغاء',
     backupRestored: 'تمت الاستعادة. أُضيفت تسجيلات: {0}، وتمارين: {1}. كانت موجودة هنا ولم تُضف مرة أخرى: {2}.',
@@ -5309,6 +5319,8 @@ var T = {
     backupRestore: '从备份恢复',
     backupBad: '这不是本网站的备份文件，或者文件已损坏。现有内容没有任何改动。',
     backupConfirm: '备份日期：{0}。里面有 {1} 条记录、{2} 个练习。要加到现在的内容里吗？现有的不会删除，也不会重复添加。',
+    backupConcussion: '脑震荡回场进度：6 步已完成 {0} 步。这台设备上还没开始的话，会用备份里的进度。',
+    backupConcussionRestored: '脑震荡回场进度已恢复。',
     backupConfirmYes: '恢复',
     backupCancel: '取消',
     backupRestored: '恢复完成：加入了 {0} 条记录、{1} 个练习。另有 {2} 项已经有了，没有重复添加。',
@@ -9436,13 +9448,15 @@ function renderBackupCard() {
     $('backupAskText').textContent = t('backupConfirm')
       .replace('{0}', formatLogDate(logDateString(new Date(backup.pending.createdAt))))
       .replace('{1}', backup.pending.entries.length)
-      .replace('{2}', backup.pending.items.length);
+      .replace('{2}', backup.pending.items.length) +
+      (backup.pending.concussion ? (lang === 'zh' ? '' : ' ') + t('backupConcussion').replace('{0}', backup.pending.concussion.step) : '');
   }
   $('backupConfirmYes').disabled = backup.busy;
   $('backupRestored').hidden = !backup.restored;
   if (backup.restored) {
     $('backupRestored').textContent = t('backupRestored')
-      .replace('{0}', backup.restored.entries).replace('{1}', backup.restored.items).replace('{2}', backup.restored.skipped);
+      .replace('{0}', backup.restored.entries).replace('{1}', backup.restored.items).replace('{2}', backup.restored.skipped) +
+      (backup.restored.concussion ? (lang === 'zh' ? '' : ' ') + t('backupConcussionRestored') : '');
   }
   $('backupProblem').hidden = !backup.problem;
   $('backupProblem').textContent = backup.problem ? t(backup.problem) : '';
@@ -9464,11 +9478,12 @@ $('backupMake').addEventListener('click', function () {
   backup.pending = null;
   readAllRecords().then(function (results) {
     var warmupDays = loadWarmupDays();
-    if (results[0].length === 0 && results[1].length === 0 && training.entries.length === 0 && warmupDays.length === 0 && !followUp.visit) {
+    if (results[0].length === 0 && results[1].length === 0 && training.entries.length === 0 && warmupDays.length === 0 && !followUp.visit &&
+        !concussionStarted(concussion.state)) {
       backup.empty = true;
       return;
     }
-    var text = JSON.stringify(makeBackup(results[0], results[1], results[2], new Date(), training.entries, warmupDays, followUp.visit));
+    var text = JSON.stringify(makeBackup(results[0], results[1], results[2], new Date(), training.entries, warmupDays, followUp.visit, concussion.state));
     var link = document.createElement('a');
     link.href = URL.createObjectURL(new Blob([text], {type: 'application/json'}));
     link.download = backupFileName(logDateString(new Date()));
@@ -9507,7 +9522,7 @@ $('backupConfirmYes').addEventListener('click', function () {
   renderBackupCard();
   readAllRecords().then(function (results) {
     var merge = mergeBackup(backup.pending, {entries: results[0], items: results[1], training: training.entries,
-      warmupDays: loadWarmupDays(), followUp: followUp.visit});
+      warmupDays: loadWarmupDays(), followUp: followUp.visit, concussion: concussion.state});
     return planStore.restore(merge.items, merge.done).then(function () {
       return logStore.addAll(merge.entries);
     }).then(function () {
@@ -9521,10 +9536,16 @@ $('backupConfirmYes').addEventListener('click', function () {
         followUp.visit = merge.followUp;
         renderFollowUp();
       }
+      if (merge.concussion) {
+        if (!saveConcussion(merge.concussion)) throw new Error('settings storage blocked');
+        concussion.state = merge.concussion;
+        renderConcussion();
+      }
       backup.restored = {
         entries: merge.entries.length,
         items: merge.items.filter(function (pair) { return pair.existingId === null; }).length,
-        skipped: merge.skipped
+        skipped: merge.skipped,
+        concussion: Boolean(merge.concussion)
       };
       backup.pending = null;
     });

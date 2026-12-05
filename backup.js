@@ -1,15 +1,16 @@
 // Backup and restore: the recovery log (with photos), the rehab plan and its
-// ticks, the training log, the days a warm-up was finished and the next
-// doctor visit, in one file, so they survive a new phone or cleared site
-// data. A restore merges: nothing already here is deleted, and nothing is
-// added twice. Needs recovery-log.js, rehab-plan.js, training-load.js and
-// follow-up.js. Backups made before the training log, warm-up days and
-// doctor visit were added still restore.
+// ticks, the training log, the days a warm-up was finished, the next doctor
+// visit and the steps back to sport after a concussion, in one file, so they
+// survive a new phone or cleared site data. A restore merges: nothing already
+// here is deleted, and nothing is added twice. Needs recovery-log.js,
+// rehab-plan.js, training-load.js, follow-up.js and concussion-steps.js.
+// Backups made before the training log, warm-up days, doctor visit and
+// concussion steps were added still restore.
 
 var BACKUP_FORMAT = 'injury-helper-backup';
 var BACKUP_VERSION = 1;
 
-function makeBackup(entries, items, marks, now, training, warmupDays, followUp) {
+function makeBackup(entries, items, marks, now, training, warmupDays, followUp, concussion) {
   return {
     format: BACKUP_FORMAT,
     version: BACKUP_VERSION,
@@ -30,8 +31,15 @@ function makeBackup(entries, items, marks, now, training, warmupDays, followUp) 
       return {id: session.id, date: session.date, minutes: session.minutes, effort: session.effort, createdAt: session.createdAt};
     }),
     warmupDays: (warmupDays || []).slice(),
-    followUp: followUp ? Object.assign({}, followUp) : null
+    followUp: followUp ? Object.assign({}, followUp) : null,
+    concussion: concussionStarted(concussion) ? JSON.parse(JSON.stringify(concussion)) : null
   };
+}
+
+// Whether someone has begun the steps after a concussion: a step recorded,
+// or the doctor's clearance ticked.
+function concussionStarted(state) {
+  return Boolean(state) && (state.history.length > 0 || state.cleared);
 }
 
 function backupFileName(today) {
@@ -71,11 +79,13 @@ function readBackup(text) {
       backup.version !== BACKUP_VERSION || !isTime(backup.createdAt) ||
       !Array.isArray(backup.entries) || !Array.isArray(backup.items) || !Array.isArray(backup.done)) return null;
   if (!backup.entries.every(isBackupEntry) || !backup.items.every(isBackupItem)) return null;
-  // Older backups have no training log, warm-up days or doctor visit.
+  // Older backups have no training log, warm-up days, doctor visit or concussion steps.
   backup.training = backup.training === undefined ? [] : backup.training;
   backup.warmupDays = backup.warmupDays === undefined ? [] : backup.warmupDays;
   backup.followUp = backup.followUp === undefined ? null : backup.followUp;
+  backup.concussion = backup.concussion === undefined ? null : backup.concussion;
   if (backup.followUp !== null && !isFollowUp(backup.followUp)) return null;
+  if (backup.concussion !== null && !isConcussionState(backup.concussion)) return null;
   if (!Array.isArray(backup.training) || !backup.training.every(isBackupSession)) return null;
   if (!Array.isArray(backup.warmupDays) || !backup.warmupDays.every(function (date) { return DATE_PATTERN.test(date); })) return null;
   var itemIds = backup.items.map(function (item) { return item.id; });
@@ -116,6 +126,8 @@ function mergeBackup(backup, current) {
     warmupDays: warmupDays,
     // A visit already here is newer than any in a backup, so it stays.
     followUp: current.followUp ? null : backup.followUp || null,
+    // Likewise steps already begun here are newer than a backup's.
+    concussion: concussionStarted(current.concussion) ? null : backup.concussion || null,
     skipped: backup.entries.length - entries.length + items.filter(function (pair) { return pair.existingId !== null; }).length
   };
 }

@@ -773,6 +773,22 @@ test('mood: three low days in a row, up to yesterday, ask for care; a good day o
   var gap = days([1, 1], '2026-11-25').concat(days([1], '2026-11-29'));
   equal(moodNeedsCare(gap, '2026-11-29'), false);
 });
+test('backup: keeps the concussion steps; steps begun on this device stay, and older backups without them restore', function () {
+  var begun = concussionRecord(concussionEmpty(), 'done', '2026-12-01');
+  var text = JSON.stringify(makeBackup([], [], [], new Date(1), [], [], null, begun));
+  var backup = readBackup(text);
+  equal(backup.concussion.step, 1);
+  equal(backup.concussion.history[0].date, '2026-12-01');
+  var here = {entries: [], items: [], training: [], warmupDays: [], followUp: null};
+  equal(mergeBackup(backup, Object.assign({concussion: concussionEmpty()}, here)).concussion.step, 1);
+  equal(mergeBackup(backup, Object.assign({concussion: {step: 0, cleared: true, history: []}}, here)).concussion, null);
+  equal(makeBackup([], [], [], new Date(1), [], [], null, concussionEmpty()).concussion, null);  // not begun: nothing to keep
+  var old = JSON.parse(text);
+  delete old.concussion;
+  equal(readBackup(JSON.stringify(old)).concussion, null);
+  old.concussion = {step: 9, cleared: false, history: []};
+  equal(readBackup(JSON.stringify(old)), null);
+});
 test('backup: keeps the mood of each record', function () {
   var entry = {date: '2026-11-29', text: 'ok', painRest: null, painExercise: null, mood: 3, photo: null, createdAt: 1};
   var backup = readBackup(JSON.stringify(makeBackup([entry], [], [], new Date(1))));
