@@ -1338,6 +1338,32 @@ function testSpanishSwitch() {
         equal(summary.textContent.indexOf('JavaScript') >= 0, true);
         equal(doc.defaultView.getComputedStyle(summary).display, 'none');
       });
+      test('cases: the share form has a guide and an example in every box', function () {
+        equal(doc.getElementById('caseGuide').textContent, page.T.en.caseGuide);
+        Object.keys(page.CASE_FIELDS).forEach(function (field) {
+          equal(doc.getElementById('case-' + field).placeholder, page.T.en.casePlaceholders[field]);
+        });
+      });
+      test('cases: the results link counts the cases for this injury and hides when there are none', function () {
+        var saved = {status: page.cases.status, list: page.cases.list, injury: page.currentInjury};
+        try {
+          page.cases.status = 'ready';
+          page.cases.list = [{injury: 'patella'}, {injury: 'ankle'}, {injury: 'patella'}];
+          page.currentInjury = page.findInjury('patella');
+          page.renderSeeCases();
+          var button = doc.getElementById('seeCasesBtn');
+          equal(button.hidden, false);
+          equal(button.textContent, 'See other people\'s experiences (2)');
+          page.currentInjury = page.findInjury('cramp');
+          page.renderSeeCases();
+          equal(button.hidden, true);
+        } finally {
+          page.cases.status = saved.status;
+          page.cases.list = saved.list;
+          page.currentInjury = saved.injury;
+          page.renderSeeCases();
+        }
+      });
       test('page: starts without errors, so every heading and button has its text', function () {
         var empty = [].slice.call(doc.querySelectorAll('h1, h2, h3, button, summary'))
           .filter(function (element) {

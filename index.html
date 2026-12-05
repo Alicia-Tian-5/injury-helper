@@ -1259,6 +1259,7 @@ h1 a{text-decoration:none}
   <div class="cases-head"><h2 id="casesTitle"></h2><button type="button" class="secondary" id="shareBtn" aria-expanded="false"></button></div>
   <p class="muted" id="casesIntro"></p>
   <form id="caseForm" novalidate hidden>
+    <p class="muted" id="caseGuide"></p>
     <label class="field"><span id="caseInjuryLabel"></span><select id="caseInjury"></select></label>
     <div id="caseFields"></div>
     <p class="muted" id="privacyNote"></p>
@@ -1404,7 +1405,6 @@ var T = {
     photoBadImage: 'This image could not be read. Try a JPG or PNG.',
     photoError: 'The AI could not look at the photo. Please answer the questions yourself.',
     photoTag: 'from photo',
-    seeCases: 'See other people\'s experiences',
     seeComfort: 'Look after how you feel',
     slogan: 'On your road back to sport, I\'m always here.',
     coverIntro: 'Got hurt playing sport? That\'s okay. Take a deep breath. It is not your fault, and it is not the end of your sport. We\'ll help you work out what to do now and where to go, then walk with you, step by step, back to the game you love.',
@@ -1472,6 +1472,15 @@ var T = {
       lesson: 'What would you tell others?'
     },
     caseNames: {injury: 'Injury', nickname: 'Nickname', story: 'How it happened', treatment: 'Treatment', recovery: 'Recovery', lesson: 'Advice'},
+    caseGuide: 'A few sentences are enough. Follow the boxes below: how it happened, what you did, how long it took and what you would tell others. The grey text is only an example.',
+    casePlaceholders: {
+      nickname: 'e.g. Weekend hooper',
+      story: 'e.g. Landing from a jump in basketball, my knee twisted inwards. I heard a pop, my kneecap slid to the outside and I could not stand up.',
+      treatment: 'e.g. A teammate helped me straighten my leg slowly. I iced it and went to orthopedics. After an X-ray and an MRI I wore a brace for 6 weeks, no surgery.',
+      recovery: 'e.g. Walking normally after 2 weeks, jogging after 3 months, back on court after 6 months.',
+      lesson: 'e.g. Do not rush back. Build up your thigh muscles before you play again.'
+    },
+    seeCasesCount: 'See other people\'s experiences ({0})',
     privacyNote: 'Your post appears publicly right away and cannot be edited. Do not include your real name, contact details or anything that identifies you.',
     postBtn: 'Post',
     posting: 'Posting…',
@@ -2074,7 +2083,6 @@ var T = {
     photoBadImage: 'No se pudo leer esta imagen. Prueba con un JPG o PNG.',
     photoError: 'La IA no pudo mirar la foto. Responde las preguntas tú.',
     photoTag: 'de la foto',
-    seeCases: 'Ver experiencias de otras personas',
     seeComfort: 'Cuidar cómo te sientes',
     slogan: 'En tu camino de vuelta al deporte, siempre estoy aquí.',
     coverIntro: '¿Te lesionaste haciendo deporte? Está bien. Respira hondo. No es tu culpa y no es el final de tu deporte. Te ayudamos a saber qué hacer ahora y adónde ir, y te acompañamos, paso a paso, de vuelta al deporte que amas.',
@@ -2142,6 +2150,15 @@ var T = {
       lesson: '¿Qué les dirías a otros?'
     },
     caseNames: {injury: 'Lesión', nickname: 'Apodo', story: 'Cómo pasó', treatment: 'Tratamiento', recovery: 'Recuperación', lesson: 'Consejo'},
+    caseGuide: 'Bastan unas frases. Sigue las casillas de abajo: cómo pasó, qué hiciste, cuánto tardaste en recuperarte y qué les dirías a otros. El texto gris es solo un ejemplo.',
+    casePlaceholders: {
+      nickname: 'p. ej. Basquetbolista de fin de semana',
+      story: 'p. ej. Al caer de un salto jugando al baloncesto, la rodilla se me giró hacia dentro. Oí un chasquido, la rótula se fue hacia fuera y no podía levantarme.',
+      treatment: 'p. ej. Un compañero me ayudó a estirar la pierna despacio. Puse hielo y fui a traumatología. Tras una radiografía y una resonancia llevé una rodillera 6 semanas, sin cirugía.',
+      recovery: 'p. ej. Caminaba normal a las 2 semanas, trotaba a los 3 meses y volví a la cancha a los 6 meses.',
+      lesson: 'p. ej. No tengas prisa por volver. Fortalece los muslos antes de jugar otra vez.'
+    },
+    seeCasesCount: 'Ver experiencias de otras personas ({0})',
     privacyNote: 'Tu publicación aparece en público al instante y no se puede editar. No incluyas tu nombre real, tus datos de contacto ni nada que te identifique.',
     postBtn: 'Publicar',
     posting: 'Publicando…',
@@ -2744,7 +2761,6 @@ var T = {
     photoBadImage: 'Impossible de lire cette image. Essaie avec un JPG ou un PNG.',
     photoError: 'L’IA n’a pas pu regarder la photo. Réponds aux questions toi-même.',
     photoTag: 'd’après la photo',
-    seeCases: 'Voir l’expérience d’autres personnes',
     seeComfort: 'Prendre soin de ce que tu ressens',
     slogan: 'Sur ton chemin de retour au sport, je suis toujours là.',
     coverIntro: 'Blessé en faisant du sport ? Ce n’est pas grave. Respire. Ce n’est pas ta faute, et ce n’est pas la fin de ton sport. On t’aide à savoir quoi faire maintenant et où aller, et on t’accompagne, pas à pas, jusqu’au sport que tu aimes.',
@@ -2812,6 +2828,15 @@ var T = {
       lesson: 'Que dirais-tu aux autres ?'
     },
     caseNames: {injury: 'Blessure', nickname: 'Pseudo', story: 'Comment c’est arrivé', treatment: 'Traitement', recovery: 'Récupération', lesson: 'Conseil'},
+    caseGuide: 'Quelques phrases suffisent. Suis les cases ci-dessous : comment c’est arrivé, ce que tu as fait, combien de temps ça a pris et ce que tu dirais aux autres. Le texte gris n’est qu’un exemple.',
+    casePlaceholders: {
+      nickname: 'ex. Basketteur du dimanche',
+      story: 'ex. En retombant d’un saut au basket, mon genou a tourné vers l’intérieur. J’ai entendu un craquement, ma rotule est partie sur le côté et je ne pouvais plus me lever.',
+      treatment: 'ex. Un coéquipier m’a aidé à tendre la jambe doucement. J’ai mis de la glace et je suis allé en orthopédie. Après une radio et une IRM, j’ai porté une attelle 6 semaines, sans opération.',
+      recovery: 'ex. Marche normale après 2 semaines, footing après 3 mois, retour sur le terrain après 6 mois.',
+      lesson: 'ex. Ne te précipite pas. Renforce tes cuisses avant de rejouer.'
+    },
+    seeCasesCount: 'Voir l’expérience d’autres personnes ({0})',
     privacyNote: 'Ta publication est visible par tous immédiatement et ne peut pas être modifiée. N’indique pas ton vrai nom, tes coordonnées ni rien qui permette de t’identifier.',
     postBtn: 'Publier',
     posting: 'Publication…',
@@ -3414,7 +3439,6 @@ var T = {
     photoBadImage: 'Не удалось прочитать это изображение. Попробуй JPG или PNG.',
     photoError: 'ИИ не смог посмотреть фото. Ответь на вопросы сам.',
     photoTag: 'по фото',
-    seeCases: 'Посмотреть опыт других людей',
     seeComfort: 'Позаботься о своих чувствах',
     slogan: 'На твоём пути обратно в спорт я всегда рядом.',
     coverIntro: 'Получил травму на тренировке? Ничего страшного. Сделай вдох. Это не твоя вина и не конец твоего спорта. Мы поможем понять, что делать сейчас и куда обратиться, и шаг за шагом проведём тебя обратно к любимому спорту.',
@@ -3482,6 +3506,15 @@ var T = {
       lesson: 'Что бы ты сказал другим?'
     },
     caseNames: {injury: 'Травма', nickname: 'Ник', story: 'Как случилось', treatment: 'Лечение', recovery: 'Восстановление', lesson: 'Совет'},
+    caseGuide: 'Хватит нескольких предложений. Заполни поля ниже: как это случилось, что ты делал(а), сколько длилось восстановление и что посоветуешь другим. Серый текст — только пример.',
+    casePlaceholders: {
+      nickname: 'напр. Баскетболист по выходным',
+      story: 'напр. Приземлился после прыжка в баскетболе, колено подвернулось внутрь. Был щелчок, надколенник ушёл наружу, и я не мог встать.',
+      treatment: 'напр. Товарищ по команде помог медленно выпрямить ногу. Приложил лёд и пошёл к травматологу. После рентгена и МРТ носил ортез 6 недель, без операции.',
+      recovery: 'напр. Нормально ходил через 2 недели, бегал трусцой через 3 месяца, вернулся на площадку через 6 месяцев.',
+      lesson: 'напр. Не спеши возвращаться. Сначала укрепи мышцы бедра.'
+    },
+    seeCasesCount: 'Посмотреть опыт других людей ({0})',
     privacyNote: 'Твоя запись сразу становится видна всем, и её нельзя изменить. Не указывай настоящее имя, контакты и ничего, по чему тебя можно узнать.',
     postBtn: 'Опубликовать',
     posting: 'Публикация…',
@@ -4085,7 +4118,6 @@ var T = {
     photoBadImage: 'تعذّرت قراءة هذه الصورة. جرّب JPG أو PNG.',
     photoError: 'لم يستطع الذكاء الاصطناعي النظر إلى الصورة. أجب عن الأسئلة بنفسك.',
     photoTag: 'من الصورة',
-    seeCases: 'اطّلع على تجارب الآخرين',
     seeComfort: 'اعتنِ بمشاعرك',
     slogan: 'في طريق عودتك إلى الرياضة، أنا دائمًا معك.',
     coverIntro: 'أُصبت أثناء التمرين؟ لا بأس. خذ نفسًا. ليس ذنبك، وليست نهاية رياضتك. سنساعدك على معرفة ما تفعله الآن وإلى أين تذهب، ونرافقك خطوة بخطوة حتى تعود إلى الرياضة التي تحبها.',
@@ -4153,6 +4185,15 @@ var T = {
       lesson: 'ماذا تقول للآخرين؟'
     },
     caseNames: {injury: 'الإصابة', nickname: 'الاسم المستعار', story: 'كيف حدثت', treatment: 'العلاج', recovery: 'التعافي', lesson: 'نصيحة'},
+    caseGuide: 'تكفي بضع جمل. اتبع الخانات أدناه: كيف حدثت الإصابة، وماذا فعلت، وكم استغرق التعافي، وبماذا تنصح الآخرين. النص الرمادي مجرد مثال.',
+    casePlaceholders: {
+      nickname: 'مثلًا: لاعب سلة في العطلات',
+      story: 'مثلًا: هبطت بعد قفزة في كرة السلة فالتوت ركبتي إلى الداخل. سمعت طقطقة، وانزلقت الرضفة إلى الخارج، ولم أستطع الوقوف.',
+      treatment: 'مثلًا: ساعدني زميل في الفريق على فرد ساقي ببطء. وضعت الثلج وذهبت إلى قسم العظام. بعد الأشعة والرنين المغناطيسي لبست دعامة 6 أسابيع، دون جراحة.',
+      recovery: 'مثلًا: مشيت بشكل طبيعي بعد أسبوعين، وركضت ببطء بعد 3 أشهر، وعدت إلى الملعب بعد 6 أشهر.',
+      lesson: 'مثلًا: لا تتعجل العودة. قوِّ عضلات الفخذ قبل أن تلعب مجددًا.'
+    },
+    seeCasesCount: 'اطّلع على تجارب الآخرين ({0})',
     privacyNote: 'يظهر منشورك للجميع فورًا ولا يمكن تعديله. لا تكتب اسمك الحقيقي أو بيانات الاتصال أو أي شيء يدل عليك.',
     postBtn: 'نشر',
     posting: 'جارٍ النشر…',
@@ -4753,7 +4794,6 @@ var T = {
     photoBadImage: '读不了这张图片，换成 JPG 或 PNG 试试。',
     photoError: 'AI 看照片时出错了，请自己回答下面的题。',
     photoTag: '照片建议',
-    seeCases: '看看别人的经历',
     seeComfort: '照顾好你的心情',
     slogan: '运动康复路上，我一直都在',
     coverIntro: '运动中受伤了？没关系，先深呼吸。受伤不是你的错，也不是终点。我们会陪你弄清楚现在该做什么、该去哪里，再一步一步，陪你回到热爱的赛场。',
@@ -4821,6 +4861,15 @@ var T = {
       lesson: '有什么想提醒别人的？'
     },
     caseNames: {injury: '伤的种类', nickname: '昵称', story: '受伤经过', treatment: '处理和就医', recovery: '恢复时间', lesson: '提醒'},
+    caseGuide: '几句话就够。照着下面几栏写：怎么伤的、怎么处理的、多久恢复、想提醒别人什么。灰色的字只是示例。',
+    casePlaceholders: {
+      nickname: '比如：周末打球的小林',
+      story: '比如：打篮球落地时膝盖往里一扭，听到"咔"一声，膝盖骨歪到了外侧，站不起来。',
+      treatment: '比如：队友帮我把腿慢慢伸直，冰敷后去了医院骨科。拍了片子和核磁，戴了 6 周支具，没有手术。',
+      recovery: '比如：2 周后能正常走路，3 个月后开始慢跑，半年后回到球场。',
+      lesson: '比如：别急着回场上，大腿肌肉练好了再打球。'
+    },
+    seeCasesCount: '看看别人的经历（{0} 个）',
     privacyNote: '发布后会马上公开，而且不能修改。不要写真实姓名、联系方式或能认出你的信息。',
     postBtn: '发布',
     posting: '发布中……',
@@ -5425,7 +5474,6 @@ function renderStatic() {
     .forEach(function (id) { $(id).textContent = t(id); });
   $('assessBtn').textContent = t('assess');
   $('restartBtn').textContent = t('restart');
-  $('seeCasesBtn').textContent = t('seeCases');
   $('seeComfortBtn').textContent = t('seeComfort');
   $('langList').setAttribute('aria-label', t('langGroup'));
   // Languages Claude translated say so on every page.
@@ -6621,6 +6669,7 @@ function renderResults() {
     rehab.appendChild(div);
   });
   renderRehabToPlan();
+  renderSeeCases();
   $('results').hidden = false;
 }
 
@@ -8554,8 +8603,11 @@ function caseCard(c) {
 }
 
 function renderCases() {
-  ['casesTitle', 'casesIntro', 'caseInjuryLabel', 'privacyNote', 'filterLabel'].forEach(function (id) { $(id).textContent = t(id); });
-  Object.keys(CASE_FIELDS).forEach(function (field) { $('caseLabel-' + field).textContent = t('caseLabels')[field]; });
+  ['casesTitle', 'casesIntro', 'caseGuide', 'caseInjuryLabel', 'privacyNote', 'filterLabel'].forEach(function (id) { $(id).textContent = t(id); });
+  Object.keys(CASE_FIELDS).forEach(function (field) {
+    $('caseLabel-' + field).textContent = t('caseLabels')[field];
+    $('case-' + field).placeholder = t('casePlaceholders')[field];
+  });
   injuryOptions($('caseInjury'), t('choose'), $('caseInjury').value);
   injuryOptions($('caseFilter'), t('filterAll'), cases.filter);
 
@@ -8581,6 +8633,15 @@ function renderCases() {
   var list = $('caseList');
   list.innerHTML = '';
   if (canPost) shown.forEach(function (c) { list.appendChild(caseCard(c)); });
+  renderSeeCases();
+}
+
+// The results' link to cases says how many there are for this injury, and
+// is hidden when there are none, so it never leads to an empty list.
+function renderSeeCases() {
+  var count = cases.status === 'ready' && currentInjury ? filterCases(cases.list, currentInjury.id).length : 0;
+  $('seeCasesBtn').hidden = count === 0;
+  $('seeCasesBtn').textContent = t('seeCasesCount').replace('{0}', count);
 }
 
 function loadSharedCases() {
